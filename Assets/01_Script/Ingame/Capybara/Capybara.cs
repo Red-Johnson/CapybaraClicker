@@ -10,14 +10,10 @@ public class Capybara : MonoBehaviour
     // 2. 오리: 자동 클릭
     // 3. 스페이스바: 클릭
     // 그리고 이 모든 것은 상호작용에 의해서 이루어지는데,
-    //
-    private void Click()
-    {
-
-    }
-
     public void Hit(double damage)
     {
         Debug.Log($"카피바라를 때렸다! 데미지 {damage}");
+
+        GameManager.Instance.AddGold(damage);
     }
 }
