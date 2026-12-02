@@ -63,6 +63,7 @@ Unity에서 더 지키는 것:
 - `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 - 싱글톤이 필요한 MonoBehaviour는 `SingletonBehaviour<T>`(`Assets/01_Script/Core/SingletonBehaviour.cs`)를 상속해서 만든다. `static Instance`와 `Awake`의 중복 제거 로직을 클래스마다 직접 쓰지 않는다. `Awake`가 더 필요하면 `protected override void Awake()`에서 `base.Awake()`를 먼저 호출한다.
+- 매니저는 UI를 모른다. 매니저(GameManager 등)는 UI 클래스나 TextMeshPro 같은 UI 타입을 참조하지 않는다. 값이 바뀌면 `event Action`(예: `OnCurrencyChanged`)으로 알리고, UI가 그 이벤트를 구독해 스스로 갱신한다. UI는 `Update`에서 매 프레임 값을 읽지 않는다.
 - 함수를 나눌 때 재활용하지 않는 코드는 과도하게 추상화하지 않는다. 분리는 1~2단계까지만 하고, 그 이상 쪼개지 않는다.
 
 ## 작업 방식
