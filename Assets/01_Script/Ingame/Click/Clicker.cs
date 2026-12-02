@@ -34,7 +34,7 @@ public class Clicker : MonoBehaviour
         // 카피바라인지 확인 및 때리기
         if (hitCollider.TryGetComponent(out Capybara capybara))
         {
-            capybara.Hit(1);
+            capybara.Hit(GameManager.Instance.ClickPower);
         }
     }
 }

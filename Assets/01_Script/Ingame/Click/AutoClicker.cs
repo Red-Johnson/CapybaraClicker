@@ -38,6 +38,6 @@ public class AutoClicker : MonoBehaviour
 
         // 시간을 초기화하고 때린다.
         _elapsed = 0f;
-        _capybara.Hit(1);
+        _capybara.Hit(GameManager.Instance.AutoPower);
     }
 }
