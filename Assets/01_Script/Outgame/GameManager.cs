@@ -18,6 +18,8 @@ public class GameManager : SingletonBehaviour<GameManager>
     public void AddGold(double amount)
     {
         _gold += amount;
+
+        Debug.Log($"Gold: {_gold}");
     }
 
     // 골드를 쓴다. 부족하면 실패한다.
