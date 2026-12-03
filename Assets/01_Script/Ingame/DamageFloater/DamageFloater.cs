@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -25,9 +26,14 @@ public class DamageFloater : MonoBehaviour
     [SerializeField] private float _fadeDuration = 0.4f;
 
     private Sequence _sequence;
+    private Action<DamageFloater> _onFinished;
+    private TweenCallback _completeCallback;
 
     private void Awake()
     {
+        // 끝났을 때 부를 콜백을 한 번만 만들어 재사용한다.
+        _completeCallback = OnSequenceComplete;
+
         // 글자 참조가 비어 있으면 오류로 알린다.
         if (_damageText == null)
         {
@@ -35,15 +41,18 @@ public class DamageFloater : MonoBehaviour
         }
     }
 
-    public void Show(ClickInfo clickInfo)
+    public void Show(ClickInfo clickInfo, Action<DamageFloater> onFinished)
     {
-        // 1. 참조가 없으면 조용히 넘기지 않고 알린 뒤 스스로 지운다.
+        // 1. 참조가 없으면 조용히 넘기지 않고 알린 뒤 바로 돌려준다.
         if (_damageText == null)
         {
             Debug.LogError("DamageFloater: _damageText가 비어 있어 표시할 수 없습니다.", this);
-            Destroy(gameObject);
+            onFinished(this);
             return;
         }
+
+        // 1-1. 끝났을 때 알릴 곳을 기억해 둔다.
+        _onFinished = onFinished;
 
         // 2. 타격 종류에 따라 색과 목표 크기를 정한다.
         bool isManual = clickInfo.ClickType == ClickType.Manual;
@@ -66,9 +75,15 @@ public class DamageFloater : MonoBehaviour
         _sequence.Insert(0f, transform.DOMoveY(transform.position.y + _riseDistance, _riseDuration));
         _sequence.Insert(_fadeDelay, _damageText.DOFade(0f, _fadeDuration));
 
-        // 6. 오브젝트가 먼저 사라지면 Tween을 끊고, 끝나면 오브젝트를 지운다.
-        _sequence.SetLink(gameObject);
-        _sequence.OnComplete(() => Destroy(gameObject));
+        // 6. 오브젝트가 꺼지거나 사라지면 Tween을 끊고, 끝나면 풀에 돌려준다.
+        _sequence.SetLink(gameObject, LinkBehaviour.KillOnDisable);
+        _sequence.OnComplete(_completeCallback);
+    }
+
+    private void OnSequenceComplete()
+    {
+        // 재생이 끝났음을 풀에 알린다.
+        _onFinished(this);
     }
 
     private void OnDestroy()
