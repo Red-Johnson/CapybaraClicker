@@ -1,11 +1,18 @@
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.Pool;
 
 // 수동 클릭 때 타격 위치에서 흰 거품이 좌우로 포물선을 그리며 촥 튀어나가게 하는 피드백.
 public class BubbleBurstFeedback : MonoBehaviour, IFeedback
 {
     [Header("참조 (필수)")]
     [SerializeField] private SpriteRenderer _bubblePrefab;
+    [SerializeField] private Transform _poolRoot;
+
+    [Header("풀")]
+    [SerializeField] private int _prewarmCount = 20;
+    [SerializeField] private int _maxSize = 40;
 
     [Header("개수")]
     [SerializeField] private int _minCount = 6;
@@ -26,12 +33,42 @@ public class BubbleBurstFeedback : MonoBehaviour, IFeedback
     [SerializeField] private float _minScale = 0.4f;
     [SerializeField] private float _maxScale = 1.1f;
 
+    private ObjectPool<SpriteRenderer> _pool;
+
     private void Awake()
     {
-        // 프리팹 참조가 비어 있으면 오류로 알린다.
+        // 1. 필수 참조가 비어 있으면 오류로 알린다.
         if (_bubblePrefab == null)
         {
             Debug.LogError("BubbleBurstFeedback: _bubblePrefab이 비어 있습니다. Bubble 프리팹을 연결하세요.", this);
+            return;
+        }
+
+        if (_poolRoot == null)
+        {
+            Debug.LogError("BubbleBurstFeedback: _poolRoot가 비어 있습니다. --- Game --- 아래 Pool을 연결하세요.", this);
+        }
+
+        // 2. 풀을 만든다. (꺼낼 때 켜고, 돌려줄 때 끈다)
+        _pool = new ObjectPool<SpriteRenderer>(
+            () => Instantiate(_bubblePrefab, _poolRoot),
+            bubble => bubble.gameObject.SetActive(true),
+            bubble => bubble.gameObject.SetActive(false),
+            bubble => Destroy(bubble.gameObject),
+            false,
+            _prewarmCount,
+            _maxSize);
+
+        // 3. 미리 만들어 두었다가 바로 돌려준다.
+        List<SpriteRenderer> warmed = new List<SpriteRenderer>(_prewarmCount);
+        for (int i = 0; i < _prewarmCount; i++)
+        {
+            warmed.Add(_pool.Get());
+        }
+
+        foreach (SpriteRenderer bubble in warmed)
+        {
+            _pool.Release(bubble);
         }
     }
 
@@ -44,9 +81,9 @@ public class BubbleBurstFeedback : MonoBehaviour, IFeedback
         }
 
         // 2. 참조가 없으면 조용히 넘기지 않고 오류를 남긴다.
-        if (_bubblePrefab == null)
+        if (_pool == null)
         {
-            Debug.LogError("BubbleBurstFeedback: _bubblePrefab이 비어 있어 재생할 수 없습니다.", this);
+            Debug.LogError("BubbleBurstFeedback: 풀이 만들어지지 않아 재생할 수 없습니다. _bubblePrefab을 확인하세요.", this);
             return;
         }
 
@@ -67,14 +104,15 @@ public class BubbleBurstFeedback : MonoBehaviour, IFeedback
         float duration = Random.Range(_minDuration, _maxDuration);
         float scale = Random.Range(_minScale, _maxScale);
 
-        // 2. 타격 위치에 작게 만들고 불투명하게 시작한다.
-        SpriteRenderer bubble = Instantiate(_bubblePrefab, hitPosition, Quaternion.identity);
+        // 2. 풀에서 꺼내 타격 위치에 작게 놓고 불투명하게 시작한다.
+        SpriteRenderer bubble = _pool.Get();
         Transform bubbleTransform = bubble.transform;
+        float z = bubbleTransform.position.z;
+        bubbleTransform.position = new Vector3(hitPosition.x, hitPosition.y, z);
         bubbleTransform.localScale = Vector3.zero;
         Color color = bubble.color;
         color.a = 1f;
         bubble.color = color;
-        float z = bubbleTransform.position.z;
 
         // 3. 중력을 받는 포물선으로 움직이고(x는 등속, y는 위로 던져 떨어지는 식), 커졌다가 뒤쪽에서 흐려지며 줄어든다.
         Sequence sequence = DOTween.Sequence();
@@ -88,8 +126,8 @@ public class BubbleBurstFeedback : MonoBehaviour, IFeedback
         sequence.Insert(duration * 0.5f, bubble.DOFade(0f, duration * 0.5f));
         sequence.Insert(duration * 0.5f, bubbleTransform.DOScale(scale * 0.6f, duration * 0.5f));
 
-        // 4. 오브젝트가 먼저 사라지면 Tween을 끊고, 끝나면 오브젝트를 지운다.
-        sequence.SetLink(bubble.gameObject);
-        sequence.OnComplete(() => Destroy(bubble.gameObject));
+        // 4. 오브젝트가 꺼지거나 사라지면 Tween을 끊고, 끝나면 풀에 돌려준다.
+        sequence.SetLink(bubble.gameObject, LinkBehaviour.KillOnDisable);
+        sequence.OnComplete(() => _pool.Release(bubble));
     }
 }
