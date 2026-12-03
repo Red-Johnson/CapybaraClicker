@@ -54,7 +54,7 @@ public class BubbleBurstFeedback : MonoBehaviour, IFeedback
             () => Instantiate(_bubblePrefab, _poolRoot),
             bubble => bubble.gameObject.SetActive(true),
             bubble => bubble.gameObject.SetActive(false),
-            bubble => Destroy(bubble.gameObject),
+            bubble => DestroyIfAlive(bubble),
             false,
             _prewarmCount,
             _maxSize);
@@ -69,6 +69,15 @@ public class BubbleBurstFeedback : MonoBehaviour, IFeedback
         foreach (SpriteRenderer bubble in warmed)
         {
             _pool.Release(bubble);
+        }
+    }
+
+    private static void DestroyIfAlive(SpriteRenderer bubble)
+    {
+        // 이미 파괴된 오브젝트(플레이 종료 때 풀이 비워질 때)는 건너뛴다.
+        if (bubble != null)
+        {
+            Destroy(bubble.gameObject);
         }
     }
 

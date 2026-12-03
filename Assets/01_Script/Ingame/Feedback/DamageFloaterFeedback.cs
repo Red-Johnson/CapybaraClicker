@@ -36,7 +36,7 @@ public class DamageFloaterFeedback : MonoBehaviour, IFeedback
             () => Instantiate(_damageFloaterPrefab, _poolRoot),
             floater => floater.gameObject.SetActive(true),
             floater => floater.gameObject.SetActive(false),
-            floater => Destroy(floater.gameObject),
+            floater => DestroyIfAlive(floater),
             false,
             _prewarmCount,
             _maxSize);
@@ -54,6 +54,15 @@ public class DamageFloaterFeedback : MonoBehaviour, IFeedback
         foreach (DamageFloater floater in warmed)
         {
             _pool.Release(floater);
+        }
+    }
+
+    private static void DestroyIfAlive(DamageFloater floater)
+    {
+        // 이미 파괴된 오브젝트(플레이 종료 때 풀이 비워질 때)는 건너뛴다.
+        if (floater != null)
+        {
+            Destroy(floater.gameObject);
         }
     }
 
