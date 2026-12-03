@@ -151,6 +151,7 @@ Transform:
   - {fileID: 471888827}
   - {fileID: 901528112}
   - {fileID: 913588283}
+  - {fileID: 1983995261}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &97244199
@@ -931,6 +932,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DamageFloaterFeedback
   _damageFloaterPrefab: {fileID: 2658539803502238923, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
+  _poolRoot: {fileID: 1983995261}
+  _prewarmCount: 8
+  _maxSize: 16
 --- !u!1 &419615196
 GameObject:
   m_ObjectHideFlags: 0
@@ -1994,12 +1998,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BubbleBurstFeedback
   _bubblePrefab: {fileID: 5627192710397428680, guid: 2bd670556e0be0e4f87735f040e98cec, type: 3}
+  _poolRoot: {fileID: 1983995261}
+  _prewarmCount: 20
+  _maxSize: 40
   _minCount: 6
   _maxCount: 10
-  _maxAngle: 55
-  _upwardBias: 10
-  _minDistance: 0.6
-  _maxDistance: 1.6
+  _minSideSpeed: 2
+  _maxSideSpeed: 4.5
+  _minUpSpeed: 2.5
+  _maxUpSpeed: 5
+  _gravity: 14
   _minDuration: 0.3
   _maxDuration: 0.55
   _minScale: 0.4
@@ -2082,6 +2090,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AutoClicker
   _interval: 1
+--- !u!1 &1983995260
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1983995261}
+  m_Layer: 0
+  m_Name: Pool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1983995261
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1983995260}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 71201387}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
