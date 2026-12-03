@@ -2010,8 +2010,8 @@ MonoBehaviour:
   _gravity: 14
   _minDuration: 0.3
   _maxDuration: 0.55
-  _minScale: 0.4
-  _maxScale: 1.1
+  _minScale: 0.25
+  _maxScale: 1.6
 --- !u!1 &1683609521
 GameObject:
   m_ObjectHideFlags: 0

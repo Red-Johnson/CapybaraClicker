@@ -30,8 +30,8 @@ public class BubbleBurstFeedback : MonoBehaviour, IFeedback
     [SerializeField] private float _maxDuration = 0.8f;
 
     [Header("크기")]
-    [SerializeField] private float _minScale = 0.4f;
-    [SerializeField] private float _maxScale = 1.1f;
+    [SerializeField] private float _minScale = 0.25f;
+    [SerializeField] private float _maxScale = 1.6f;
 
     private ObjectPool<SpriteRenderer> _pool;
 
