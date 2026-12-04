@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": { "mode": "auto" },
+  "meta": {
+    "title": "인게임 타격 흐름 — Capybara.Hit",
+    "output": ".archify/architecture-ingame-hit-20261203-120000/ingame-hit.html",
+    "quality_profile": "showcase",
+    "locale": "ko",
+    "repository": { "url": "https://github.com/Red-Johnson/CapybaraClicker.git", "provider": "github", "revision": "12a948a1a43ff450898460fcbb4c1ded05b2304e" }
+  },
+  "components": [
+    { "id": "clicker", "type": "frontend", "label": "Clicker", "sublabel": "손 클릭 (Manual)", "sources": [{ "path": "Assets/01_Script/Ingame/Click/Clicker.cs", "line": 14, "end_line": 39, "label": "HandleClick" }] },
+    { "id": "auto", "type": "frontend", "label": "AutoClicker", "sublabel": "오리 자동 공격 (Auto)", "sources": [{ "path": "Assets/01_Script/Ingame/Click/AutoClicker.cs", "line": 23, "end_line": 42, "label": "HandleAutoHit" }] },
+    { "id": "capy", "type": "backend", "label": "Capybara.Hit()", "sublabel": "타격의 단일 입구", "tag": "ClickInfo 생성", "sources": [{ "path": "Assets/01_Script/Ingame/Capybara/Capybara.cs", "line": 20, "end_line": 35, "label": "Hit" }] },
+    { "id": "gm", "type": "database", "label": "GameManager", "sublabel": "골드·젬·파워 보관", "tag": "OnCurrencyChanged", "sources": [{ "path": "Assets/01_Script/Outgame/GameManager.cs", "line": 19, "end_line": 31, "label": "AddGold, 이벤트" }] },
+    { "id": "ui", "type": "frontend", "label": "UI_Currency", "sublabel": "골드·젬 텍스트 갱신", "sources": [{ "path": "Assets/01_Script/UI/Currency/UI_Currency.cs", "line": 10, "end_line": 36, "label": "Start, Refresh" }] },
+    { "id": "fbs", "type": "messagebus", "label": "피드백 묶음", "sublabel": "IFeedback[] (자식 컴포넌트)", "tag": "손·오토 모두 재생", "sources": [{ "path": "Assets/01_Script/Ingame/Capybara/Capybara.cs", "line": 10, "end_line": 13, "label": "Awake 수집" }, { "path": "Assets/01_Script/Ingame/Feedback/IFeedback.cs", "line": 1, "end_line": 4, "label": "IFeedback" }] },
+    { "id": "scale", "type": "cloud", "label": "ScaleFeedback", "sublabel": "움찔", "sources": [{ "path": "Assets/01_Script/Ingame/Feedback/ScaleFeedback.cs", "line": 12, "label": "Play" }] },
+    { "id": "flash", "type": "cloud", "label": "FlashFeedback", "sublabel": "번쩍", "sources": [{ "path": "Assets/01_Script/Ingame/Feedback/FlashFeedback.cs", "line": 18, "label": "Play" }] },
+    { "id": "sound", "type": "cloud", "label": "SoundFeedback", "sublabel": "소리", "sources": [{ "path": "Assets/01_Script/Ingame/Feedback/SoundFeedback.cs", "line": 13, "label": "Play" }] },
+    { "id": "shake", "type": "cloud", "label": "CameraShakeFeedback", "sublabel": "카메라 흔들기", "sources": [{ "path": "Assets/01_Script/Ingame/Feedback/CameraShakeFeedback.cs", "line": 30, "label": "Play" }] },
+    { "id": "floater", "type": "cloud", "label": "DamageFloaterFeedback", "sublabel": "대미지 숫자 (풀링)", "sources": [{ "path": "Assets/01_Script/Ingame/Feedback/DamageFloaterFeedback.cs", "line": 69, "end_line": 81, "label": "Play" }] },
+    { "id": "bubble", "type": "cloud", "label": "BubbleBurstFeedback", "sublabel": "거품 (풀링)", "tag": "Manual만", "sources": [{ "path": "Assets/01_Script/Ingame/Feedback/BubbleBurstFeedback.cs", "line": 84, "end_line": 90, "label": "Manual 조건" }] }
+  ],
+  "connections": [
+    { "id": "clicker-hit", "from": "clicker", "to": "capy", "label": "[호출] Hit(ClickPower, Manual)", "variant": "emphasis" },
+    { "id": "auto-hit", "from": "auto", "to": "capy", "label": "[호출] Hit(AutoPower, Auto)", "variant": "emphasis" },
+    { "id": "capy-gold", "from": "capy", "to": "gm", "label": "[호출] AddGold(damage)" },
+    { "id": "capy-fbs", "from": "capy", "to": "fbs", "label": "[호출] Play(ClickInfo) 반복" },
+    { "id": "gm-event", "from": "gm", "to": "ui", "label": "[이벤트] OnCurrencyChanged", "variant": "dashed" },
+    { "id": "ui-sub", "from": "ui", "to": "gm", "label": "[구독] += Refresh", "variant": "dashed" },
+    { "id": "fbs-scale", "from": "fbs", "to": "scale" },
+    { "id": "fbs-flash", "from": "fbs", "to": "flash" },
+    { "id": "fbs-sound", "from": "fbs", "to": "sound" },
+    { "id": "fbs-shake", "from": "fbs", "to": "shake" },
+    { "id": "fbs-floater", "from": "fbs", "to": "floater" },
+    { "id": "fbs-bubble", "from": "fbs", "to": "bubble", "label": "Manual일 때만 재생" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "읽는 법", "items": ["실선 [호출]: 메서드 직접 호출", "점선 [이벤트]·[구독]: event Action 구독 (매니저는 UI를 모름)", "UI_Currency는 Start에서 구독하고 OnDestroy에서 해제"] },
+    { "dot": "amber", "title": "참고", "items": ["코드에 FeedbackContainer라는 이름은 없고, Capybara가 Awake에서 GetComponentsInChildren<IFeedback>()로 자식 피드백을 모음", "골드 처리와 연출은 Hit 안에서 서로 독립"] }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\junsu\\CapybaraClicker\\.archify\\architecture-ingame-hit-20261203-120000\\candidate.json",
+    "sha256": "1aa8d857f381a63392c911fbbad880d12cd060653b662de15d302b8f94d76f0f",
+    "bytes": 4986
+  },
+  "artifact": {
+    "path": "C:\\Users\\junsu\\CapybaraClicker\\.archify\\architecture-ingame-hit-20261203-120000\\ingame-hit.html",
+    "sha256": "048b4782633b7c1b43bd5e94c5e0e6aea1f765bec874fc5dccff93e88f2ce194",
+    "bytes": 966843
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\junsu\\CapybaraClicker\\.archify\\architecture-ingame-hit-20261203-120000\\ingame-hit.finalize.json",
+    "summaryReceipt": "C:\\Users\\junsu\\CapybaraClicker\\.archify\\architecture-ingame-hit-20261203-120000\\ingame-hit.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\junsu\\CapybaraClicker\\.archify\\architecture-ingame-hit-20261203-120000\\ingame-hit.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "12a948a1a43ff450898460fcbb4c1ded05b2304e",
+    "count": 13
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T04:48:49.165Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4797,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}
