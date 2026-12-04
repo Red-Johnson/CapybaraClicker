@@ -10,7 +10,7 @@ public class UI_Currency : MonoBehaviour
     private void Start()
     {
         // 1단계: 재화 변화 이벤트를 구독한다. (모든 Awake가 끝난 뒤라 Instance가 안전하다)
-        CurrencyManager.Instance.OnCurrencyChanged += Refresh;
+        CurrencyManager.Instance.OnCurrencyChanged += HandleCurrencyChanged;
 
         // 2단계: 시작 값을 한 번 표시한다.
         Refresh();
@@ -25,13 +25,19 @@ public class UI_Currency : MonoBehaviour
         }
 
         // 구독을 해제한다.
-        CurrencyManager.Instance.OnCurrencyChanged -= Refresh;
+        CurrencyManager.Instance.OnCurrencyChanged -= HandleCurrencyChanged;
     }
 
     private void Refresh()
     {
         // 골드와 젬 텍스트를 현재 값으로 바꾼다.
-        _goldText.text = CurrencyManager.Instance.Gold.ToFormattedString();
-        _gemText.text = CurrencyManager.Instance.Gem.ToString("N0");
+        _goldText.text = CurrencyManager.Instance.Get(CurrencyType.Gold).ToFormattedString();
+        _gemText.text = CurrencyManager.Instance.Get(CurrencyType.Gem).ToString("N0");
+    }
+
+    // 바뀐 종류와 상관없이 두 칸을 모두 다시 그린다.
+    private void HandleCurrencyChanged(CurrencyType type)
+    {
+        Refresh();
     }
 }
