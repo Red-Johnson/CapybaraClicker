@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4265a2d6923c9943aab4d70233bde68, type: 3}
+  m_Name: UpgradeSpecTable
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeSpecTableSO
+  _specs:
+  - _type: 0
+    _name: "귤 간식"
+    _descriptionFormat: "클릭 데미지 {0}"
+    _costCurrencyType: 0
+    _baseCost: 10
+    _costGrowthRate: 1.15
+    _effectPerLevel: 1
+    _maxLevel: 100
+  - _type: 1
+    _name: "온천 힐링"
+    _descriptionFormat: "클릭 데미지 {0}%"
+    _costCurrencyType: 0
+    _baseCost: 100
+    _costGrowthRate: 1.2
+    _effectPerLevel: 5
+    _maxLevel: 50
+  - _type: 2
+    _name: "오리 친구"
+    _descriptionFormat: "오리 친구 데미지 {0}"
+    _costCurrencyType: 0
+    _baseCost: 50
+    _costGrowthRate: 1.18
+    _effectPerLevel: 1
+    _maxLevel: 100
+  - _type: 3
+    _name: "카피바라 모자"
+    _descriptionFormat: "오리 친구 데미지 {0}%"
+    _costCurrencyType: 0
+    _baseCost: 200
+    _costGrowthRate: 1.22
+    _effectPerLevel: 5
+    _maxLevel: 50
+  - _type: 4
+    _name: "황금 카피바라"
+    _descriptionFormat: "모든 데미지 {0}%"
+    _costCurrencyType: 1
+    _baseCost: 10
+    _costGrowthRate: 1.5
+    _effectPerLevel: 10
+    _maxLevel: 10
