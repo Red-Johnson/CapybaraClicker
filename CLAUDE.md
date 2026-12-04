@@ -19,7 +19,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 카피바라 | Capybara |
 | 오리의 자동 공격 | AutoClicker |
 | 골드·젬 | CurrencyType.Gold, CurrencyType.Gem |
-| 재화 | Currency |
+| 재화(종류+금액 값 객체) | Currency |
+| 재화 매니저 | CurrencyManager |
+| 재화 저장소 | ICurrencyRepository, PlayerPrefsCurrencyRepository |
 | 클릭 파워·자동 파워 | ClickPower, AutoPower |
 | 업그레이드 | UpgradeType, UpgradeSpec |
 | 계정 | Account, PlayerId |
@@ -63,13 +65,21 @@ Unity에서 더 지키는 것:
 - `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 - 싱글톤이 필요한 MonoBehaviour는 `SingletonBehaviour<T>`(`Assets/01_Script/Core/SingletonBehaviour.cs`)를 상속해서 만든다. `static Instance`와 `Awake`의 중복 제거 로직을 클래스마다 직접 쓰지 않는다. `Awake`가 더 필요하면 `protected override void Awake()`에서 `base.Awake()`를 먼저 호출한다.
-- 매니저는 UI를 모른다. 매니저(GameManager 등)는 UI 클래스나 TextMeshPro 같은 UI 타입을 참조하지 않는다. 값이 바뀌면 `event Action`(예: `OnCurrencyChanged`)으로 알리고, UI가 그 이벤트를 구독해 스스로 갱신한다. UI는 `Update`에서 매 프레임 값을 읽지 않는다.
+- 매니저는 UI를 모른다. 매니저(GameManager, CurrencyManager 등)는 UI 클래스나 TextMeshPro 같은 UI 타입을 참조하지 않는다. 값이 바뀌면 `event Action`(예: `OnCurrencyChanged`)으로 알리고, UI가 그 이벤트를 구독해 스스로 갱신한다. UI는 `Update`에서 매 프레임 값을 읽지 않는다.
 - 함수를 나눌 때 재활용하지 않는 코드는 과도하게 추상화하지 않는다. 분리는 1~2단계까지만 하고, 그 이상 쪼개지 않는다.
+
+## 재화
+
+- 재화 값은 `Currency`(종류+금액, 불변 값 객체, `Outgame/Currency/Domain`)로 주고받는다. 매니저·UI·호출부는 `double`을 직접 다루지 않고 `new Currency(CurrencyType.Gold, damage)`처럼 만든다. 숫자를 `Currency`로 저절로 바꾸는 변환은 만들지 않는다.
+- 잔액은 `CurrencyManager`만 들고 `Get(type)`, `Add(Currency)`, `TrySpend(Currency)`로 읽고 바꾼다. 바뀌면 `OnCurrencyChanged(CurrencyType)` 하나로 알린다.
+- 저장은 `ICurrencyRepository`(`Save`/`Load`, `double` 기준) 구현체가 맡는다. 지금은 `PlayerPrefsCurrencyRepository`(키 `Currency_<종류>`)를 `CurrencyManager.Awake`에서 만들어 쓰며, 서버 저장으로 바꿀 때는 구현체만 교체한다.
+- 새 재화 종류는 `CurrencyType`의 `Count` 앞에 넣는다. `Count`는 종류 개수라서 값으로 쓰지 않는다.
 
 ## 작업 방식
 
 - 요청받은 범위 밖의 파일을 고치지 않는다.
 - 코드를 고친 뒤에는 Console에 컴파일 오류가 없는지 확인한다.
+- 커밋할 때 husky pre-commit이 .NET 서식(`Tools/Lint`)을 검사한다. 들여쓰기 4칸을 지키고 인터페이스 멤버에는 접근성 한정자를 쓰지 않는다. 막히면 우회하지 말고 서식을 고친다.
 - 커밋과 푸시는 작업 단위별로 나눈다. 한 커밋에는 하나의 목적만 담고(예: Skill 추가, 스크립트 추가, 씬 연결), 서로 다른 작업의 파일을 한 커밋에 섞지 않는다. 스크립트와 그 `.meta`는 함께 묶는다. 커밋을 모두 만든 뒤 한 번에 푸시한다.
 - 커밋 메시지는 `feat:`, `fix:`, `refactor:`, `chore:` 접두사와 한국어 요약 한 줄로 쓴다.
 - 작업 트리에 내가 만들지 않은 변경이 있으면 diff를 열어 내용을 확인하고, 별도 커밋으로 분리해 알린다.
