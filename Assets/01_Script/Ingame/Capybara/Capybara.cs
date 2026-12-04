@@ -24,7 +24,7 @@ public class Capybara : MonoBehaviour
         // 이번 타격의 정보를 만든다.
         ClickInfo clickInfo = new ClickInfo(damage, hitPosition, clickType);
 
-        GameManager.Instance.AddGold(damage);
+        CurrencyManager.Instance.AddGold(damage);
 
         // 모든 피드백에 타격 정보를 전달해 재생한다.
         foreach (IFeedback feedback in _feedbacks)
