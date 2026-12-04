@@ -32,7 +32,7 @@ public class UI_Currency : MonoBehaviour
     {
         // 골드와 젬 텍스트를 현재 값으로 바꾼다.
         _goldText.text = CurrencyManager.Instance.Get(CurrencyType.Gold).ToFormattedString();
-        _gemText.text = CurrencyManager.Instance.Get(CurrencyType.Gem).ToString("N0");
+        _gemText.text = CurrencyManager.Instance.Get(CurrencyType.Gem).ToFormattedString();
     }
 
     // 바뀐 종류와 상관없이 두 칸을 모두 다시 그린다.
