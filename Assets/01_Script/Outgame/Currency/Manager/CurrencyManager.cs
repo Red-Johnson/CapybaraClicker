@@ -14,8 +14,8 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         // 1단계: 싱글톤 등록을 먼저 한다.
         base.Awake();
 
-        // 2단계: PlayerPrefs 저장소를 만든다.
-        _repository = new PlayerPrefsCurrencyRepository();
+        // 2단계: 플레이어 데이터 저장소에서 재화 저장소를 받는다.
+        _repository = PlayerDataRepository.Default.Currency;
 
         // 3단계: 저장된 잔액을 종류별로 불러온다. 깨진 값은 0으로 본다.
         for (int i = 0; i < (int)CurrencyType.Count; i++)

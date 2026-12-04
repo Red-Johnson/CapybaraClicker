@@ -28,8 +28,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             throw new InvalidOperationException("UpgradeSpecTableSO가 연결되지 않았습니다.");
         }
 
-        // 3단계: PlayerPrefs 저장소를 만든다.
-        _repository = new PlayerPrefsUpgradeRepository();
+        // 3단계: 플레이어 데이터 저장소에서 업그레이드 저장소를 받는다.
+        _repository = PlayerDataRepository.Default.Upgrade;
 
         // 4단계: 테이블의 줄마다 저장된 레벨로 Upgrade를 만든다. 같은 종류가 겹치면 예외를 던진다.
         foreach (UpgradeSpec spec in _specTable.Specs)
