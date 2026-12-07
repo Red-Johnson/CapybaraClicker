@@ -603,6 +603,7 @@ GameObject:
   - component: {fileID: 2167691601236090316}
   - component: {fileID: 6708419679896503986}
   - component: {fileID: 5753925472283164849}
+  - component: {fileID: 567832726572836926}
   m_Layer: 5
   m_Name: UI_Login
   m_TagString: Untagged
@@ -696,6 +697,22 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &567832726572836926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1949420630499030169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a743f22e6572f944a86fd2e7ae4ac48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_Login
+  _emailInputField: {fileID: 561444306441813178}
+  _passwordInputField: {fileID: 8756980514023781551}
+  _messageText: {fileID: 8340057811527050898}
+  _loginButton: {fileID: 2040743001750857726}
 --- !u!1 &2326652156979444280
 GameObject:
   m_ObjectHideFlags: 0
