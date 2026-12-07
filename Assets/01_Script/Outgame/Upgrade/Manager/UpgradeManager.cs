@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 기획 값 테이블로 종류별 Upgrade를 만들어 들고, 레벨업을 알리는 업그레이드 매니저. 구매(재화 차감)는 하지 않는다.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
@@ -22,16 +23,25 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             return;
         }
 
-        // 2단계: 테이블이 연결돼 있는지 확인한다.
+        // 2단계: 로그인한 이메일이 없으면(GameScene을 바로 플레이한 경우) 경고를 남기고 LoginScene을 연다.
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        if (email == null)
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
+            SceneManager.LoadScene("LoginScene");
+            return;
+        }
+
+        // 3단계: 테이블이 연결돼 있는지 확인한다.
         if (_specTable == null)
         {
             throw new InvalidOperationException("UpgradeSpecTableSO가 연결되지 않았습니다.");
         }
 
-        // 3단계: 플레이어 데이터 저장소에서 업그레이드 저장소를 받는다.
-        _repository = PlayerDataRepository.Default.Upgrade;
+        // 4단계: 로그인한 이메일로 업그레이드 저장소를 만든다.
+        _repository = new PlayerPrefsUpgradeRepository(email);
 
-        // 4단계: 테이블의 줄마다 저장된 레벨로 Upgrade를 만든다. 같은 종류가 겹치면 예외를 던진다.
+        // 5단계: 테이블의 줄마다 저장된 레벨로 Upgrade를 만든다. 같은 종류가 겹치면 예외를 던진다.
         foreach (UpgradeSpec spec in _specTable.Specs)
         {
             // 저장된 레벨이 범위를 벗어나면(기획 값이 바뀐 경우 등) 0~최대 레벨로 맞춘다.
@@ -43,7 +53,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             }
         }
 
-        // 5단계: 다섯 종류가 모두 있는지 확인한다. 빠진 종류를 모아서 알린다.
+        // 6단계: 다섯 종류가 모두 있는지 확인한다. 빠진 종류를 모아서 알린다.
         List<UpgradeType> missing = new List<UpgradeType>();
         foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
         {

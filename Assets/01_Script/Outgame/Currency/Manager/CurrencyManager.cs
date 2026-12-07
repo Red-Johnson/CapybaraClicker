@@ -1,4 +1,6 @@
 using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 종류별 재화 잔액을 Currency 값으로 들고, 저장소에 저장하고 불러오는 재화 매니저
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
@@ -14,10 +16,19 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         // 1단계: 싱글톤 등록을 먼저 한다.
         base.Awake();
 
-        // 2단계: 플레이어 데이터 저장소에서 재화 저장소를 받는다.
-        _repository = PlayerDataRepository.Default.Currency;
+        // 2단계: 로그인한 이메일이 없으면(GameScene을 바로 플레이한 경우) 경고를 남기고 LoginScene을 연다.
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        if (email == null)
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
+            SceneManager.LoadScene("LoginScene");
+            return;
+        }
 
-        // 3단계: 저장된 잔액을 종류별로 불러온다. 깨진 값은 0으로 본다.
+        // 3단계: 로그인한 이메일로 재화 저장소를 만든다.
+        _repository = new PlayerPrefsCurrencyRepository(email);
+
+        // 4단계: 저장된 잔액을 종류별로 불러온다. 깨진 값은 0으로 본다.
         for (int i = 0; i < (int)CurrencyType.Count; i++)
         {
             CurrencyType type = (CurrencyType)i;
