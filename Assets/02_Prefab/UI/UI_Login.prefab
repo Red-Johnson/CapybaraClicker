@@ -713,6 +713,10 @@ MonoBehaviour:
   _passwordInputField: {fileID: 8756980514023781551}
   _messageText: {fileID: 8340057811527050898}
   _loginButton: {fileID: 2040743001750857726}
+  _loginPanel: {fileID: 338362934053018903}
+  _loadingPanel: {fileID: 2369267365005390134}
+  _progressSlider: {fileID: 1964393160223976327}
+  _progressText: {fileID: 8893447304025695150}
 --- !u!1 &2326652156979444280
 GameObject:
   m_ObjectHideFlags: 0
