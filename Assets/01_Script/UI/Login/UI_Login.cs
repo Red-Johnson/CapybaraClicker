@@ -22,8 +22,8 @@ public class UI_Login : MonoBehaviour
     private const float LoadProgressMax = 0.9f;
 
     private readonly LogInOrRegisterUseCase _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
-    private readonly EmailSpecification _emailSpecification = new EmailSpecification();
-    private readonly PasswordSpecification _passwordSpecification = new PasswordSpecification();
+    private readonly ISpecification<string> _emailSpecification = new EmailSpecification();
+    private readonly ISpecification<string> _passwordSpecification = new PasswordSpecification();
 
     // 이미 GameScene을 불러오는 중이면 true다.
     private bool _isLoading;
@@ -39,6 +39,10 @@ public class UI_Login : MonoBehaviour
 
     private void Start()
     {
+        // 0단계: 로그인 화면은 보이고 로딩 화면은 숨긴다
+        _loginPanel.SetActive(true);
+        _loadingPanel.SetActive(false);
+
         // 1단계: 글자를 칠 때마다 검사하도록 두 입력 칸을 구독한다
         _emailInputField.onValueChanged.AddListener(OnInputChanged);
         _passwordInputField.onValueChanged.AddListener(OnInputChanged);
@@ -89,6 +93,12 @@ public class UI_Login : MonoBehaviour
     {
         // 0단계: 이미 불러오는 중이면 아무것도 하지 않는다
         if (_isLoading)
+        {
+            return;
+        }
+
+        // 0단계: 두 칸이 명세를 지키지 않으면 아무것도 하지 않는다
+        if (!_logInOrRegisterUseCase.CanExecute(_emailInputField.text, _passwordInputField.text))
         {
             return;
         }
