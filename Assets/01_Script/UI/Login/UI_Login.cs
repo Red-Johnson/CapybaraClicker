@@ -22,6 +22,8 @@ public class UI_Login : MonoBehaviour
     private const float LoadProgressMax = 0.9f;
 
     private readonly LogInOrRegisterUseCase _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
+    private readonly EmailSpecification _emailSpecification = new EmailSpecification();
+    private readonly PasswordSpecification _passwordSpecification = new PasswordSpecification();
 
     // 이미 GameScene을 불러오는 중이면 true다.
     private bool _isLoading;
@@ -35,10 +37,52 @@ public class UI_Login : MonoBehaviour
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
     }
 
+    private void Start()
+    {
+        // 1단계: 글자를 칠 때마다 검사하도록 두 입력 칸을 구독한다
+        _emailInputField.onValueChanged.AddListener(OnInputChanged);
+        _passwordInputField.onValueChanged.AddListener(OnInputChanged);
+
+        // 2단계: 시작 상태를 한 번 맞춘다
+        Refresh();
+    }
+
     private void OnDestroy()
     {
-        // 버튼 이벤트 연결을 해제한다
+        // 버튼과 입력 칸의 이벤트 연결을 해제한다
         _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+        _emailInputField.onValueChanged.RemoveListener(OnInputChanged);
+        _passwordInputField.onValueChanged.RemoveListener(OnInputChanged);
+    }
+
+    // 글자가 바뀔 때마다 안내 글과 버튼 상태를 다시 맞춘다
+    private void OnInputChanged(string value)
+    {
+        Refresh();
+    }
+
+    // 틀린 칸의 안내문을 보여 주고, 맞을 때만 로그인 버튼을 누를 수 있게 한다
+    private void Refresh()
+    {
+        string email = _emailInputField.text;
+        string password = _passwordInputField.text;
+
+        // 1단계: 아직 치지 않은 칸은 틀렸다고 알리지 않고, 틀린 칸의 안내문을 보여 준다
+        if (email.Length > 0 && !_emailSpecification.IsSatisfiedBy(email))
+        {
+            _messageText.text = _emailSpecification.ErrorMessage;
+        }
+        else if (password.Length > 0 && !_passwordSpecification.IsSatisfiedBy(password))
+        {
+            _messageText.text = _passwordSpecification.ErrorMessage;
+        }
+        else
+        {
+            _messageText.text = string.Empty;
+        }
+
+        // 2단계: 불러오는 중이 아니고 둘 다 맞을 때만 버튼을 누를 수 있게 한다
+        _loginButton.interactable = !_isLoading && _logInOrRegisterUseCase.CanExecute(email, password);
     }
 
     private void OnLoginButtonClicked()
@@ -73,6 +117,7 @@ public class UI_Login : MonoBehaviour
     {
         // 1단계: 두 번 불러오지 않도록 막고 화면을 바꾼다
         _isLoading = true;
+        _loginButton.interactable = false;
         _loginPanel.SetActive(false);
         _loadingPanel.SetActive(true);
         ShowProgress(0f);
