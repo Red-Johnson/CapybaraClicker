@@ -44,16 +44,13 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
             return;
         }
 
-        // 3단계: 보상 테이블이 연결돼 있고 7칸이 모두 있는지 확인한다.
+        // 3단계: 보상 테이블이 연결돼 있는지 확인하고, 7칸과 각 칸의 값이 맞는지 테이블에 검사시킨다.
         if (_rewardTable == null)
         {
             throw new InvalidOperationException("AttendanceRewardTableSO가 연결되지 않았습니다.");
         }
 
-        if (_rewardTable.Rewards.Count != Attendance.CycleLength)
-        {
-            throw new InvalidOperationException($"출석 보상은 {Attendance.CycleLength}칸이어야 합니다: {_rewardTable.Rewards.Count}칸");
-        }
+        _rewardTable.Validate();
 
         // 4단계: 시간 공급자와 로그인한 이메일의 저장소를 만든다.
         _timeProvider = new SystemTimeProvider();
