@@ -1,0 +1,160 @@
+using System;
+using NUnit.Framework;
+
+// Attendance 엔티티가 정해 둔 출석 규칙대로 움직이는지 확인하는 테스트.
+public class AttendanceTests
+{
+    // 한국 시간 2026-01-10 오전 5시 = UTC 2026-01-09 20시. 이 시각부터 "1월 10일" 날짜다.
+    private static readonly DateTime DayStartUtc = new DateTime(2026, 1, 9, 20, 0, 0, DateTimeKind.Utc);
+
+    private static long DayNumberAfter(int days)
+    {
+        return Attendance.GetDayNumber(DayStartUtc.AddDays(days));
+    }
+
+    [Test]
+    public void 한국_시간_오전_5시_직전까지는_전날이다()
+    {
+        // 확인: 5시 1초 전과 5시 정각의 날짜 번호가 하루 차이여야 한다.
+        long before = Attendance.GetDayNumber(DayStartUtc.AddSeconds(-1));
+        long start = Attendance.GetDayNumber(DayStartUtc);
+        Assert.That(start, Is.EqualTo(before + 1));
+    }
+
+    [Test]
+    public void 같은_날_안에서는_날짜_번호가_같다()
+    {
+        // 확인: 오전 5시와 다음 날 오전 4시 59분 59초는 같은 날이다.
+        long start = Attendance.GetDayNumber(DayStartUtc);
+        long end = Attendance.GetDayNumber(DayStartUtc.AddDays(1).AddSeconds(-1));
+        Assert.That(end, Is.EqualTo(start));
+    }
+
+    [Test]
+    public void 처음에는_받을_수_있고_1일차다()
+    {
+        // 준비: 새 계정의 출석 기록을 만든다.
+        Attendance attendance = new Attendance();
+
+        // 확인: 오늘 받을 수 있고, 받을 일차는 1이다.
+        Assert.That(attendance.CanClaim(DayNumberAfter(0)), Is.True);
+        Assert.That(attendance.GetClaimableDay(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 받으면_같은_날에는_다시_받을_수_없다()
+    {
+        // 준비: 오늘 한 번 받는다.
+        Attendance attendance = new Attendance();
+        long today = DayNumberAfter(0);
+        attendance.TryClaim(today, out _);
+
+        // 확인: 같은 날 다시 받을 수 없고 기록이 그대로여야 한다.
+        Assert.That(attendance.CanClaim(today), Is.False);
+        Assert.That(attendance.TryClaim(today, out int claimedDay), Is.False);
+        Assert.That(claimedDay, Is.EqualTo(0));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 다음_날이_되면_다음_일차를_받는다()
+    {
+        // 준비: 첫날 받는다.
+        Attendance attendance = new Attendance();
+        attendance.TryClaim(DayNumberAfter(0), out _);
+
+        // 실행: 다음 날 받는다.
+        bool result = attendance.TryClaim(DayNumberAfter(1), out int claimedDay);
+
+        // 확인: 2일차를 받는다.
+        Assert.That(result, Is.True);
+        Assert.That(claimedDay, Is.EqualTo(2));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void 며칠을_빠뜨려도_진행_일수는_유지된다()
+    {
+        // 준비: 첫날 받고 5일을 건너뛴다.
+        Attendance attendance = new Attendance();
+        attendance.TryClaim(DayNumberAfter(0), out _);
+
+        // 실행: 6일 뒤에 받는다.
+        attendance.TryClaim(DayNumberAfter(6), out int claimedDay);
+
+        // 확인: 1일로 돌아가지 않고 2일차를 받는다.
+        Assert.That(claimedDay, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void 일곱_일을_받은_다음_수령은_1일차부터_다시_시작한다()
+    {
+        // 준비: 7일을 연달아 받는다.
+        Attendance attendance = new Attendance();
+        for (int i = 0; i < Attendance.CycleLength; i++)
+        {
+            attendance.TryClaim(DayNumberAfter(i), out _);
+        }
+
+        // 실행: 다음 날 받는다.
+        attendance.TryClaim(DayNumberAfter(Attendance.CycleLength), out int claimedDay);
+
+        // 확인: 1일차를 받고 받은 칸 수가 1이어야 한다.
+        Assert.That(claimedDay, Is.EqualTo(1));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 일곱_일을_받은_날에는_일곱_칸이_모두_받음이다()
+    {
+        // 준비: 7일을 연달아 받는다.
+        Attendance attendance = new Attendance();
+        for (int i = 0; i < Attendance.CycleLength; i++)
+        {
+            attendance.TryClaim(DayNumberAfter(i), out _);
+        }
+
+        // 확인: 7일차를 받은 날에는 7칸이 모두 받음이다.
+        Assert.That(attendance.GetDisplayedClaimedCount(DayNumberAfter(Attendance.CycleLength - 1)), Is.EqualTo(Attendance.CycleLength));
+    }
+
+    [Test]
+    public void 일곱_일을_받은_뒤_새_날이_되면_화면은_빈_칸으로_시작한다()
+    {
+        // 준비: 7일을 연달아 받는다.
+        Attendance attendance = new Attendance();
+        for (int i = 0; i < Attendance.CycleLength; i++)
+        {
+            attendance.TryClaim(DayNumberAfter(i), out _);
+        }
+
+        // 확인: 다음 날에는 0칸이 받음이고 받을 일차는 1이다.
+        long nextDay = DayNumberAfter(Attendance.CycleLength);
+        Assert.That(attendance.GetDisplayedClaimedCount(nextDay), Is.EqualTo(0));
+        Assert.That(attendance.GetClaimableDay(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 기기_시계를_과거로_돌리면_받을_수_없다()
+    {
+        // 준비: 둘째 날에 한 번 받는다.
+        Attendance attendance = new Attendance();
+        attendance.TryClaim(DayNumberAfter(1), out _);
+
+        // 확인: 첫날로 시계를 돌려도 받을 수 없다.
+        Assert.That(attendance.CanClaim(DayNumberAfter(0)), Is.False);
+    }
+
+    [Test]
+    public void 범위를_벗어난_받은_칸_수는_만들_때_예외가_난다()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Attendance(-1, Attendance.NeverClaimedDay));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Attendance(Attendance.CycleLength + 1, Attendance.NeverClaimedDay));
+    }
+
+    [Test]
+    public void 유효하지_않은_날짜_번호는_만들_때_예외가_난다()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Attendance(0, Attendance.NeverClaimedDay - 1));
+    }
+}
