@@ -419,6 +419,7 @@ GameObject:
   - component: {fileID: 2224541244929691018}
   - component: {fileID: 6957060201638956439}
   - component: {fileID: 5208946201157087590}
+  - component: {fileID: 9205870857900950205}
   m_Layer: 5
   m_Name: AttendanceButton
   m_TagString: Untagged
@@ -529,6 +530,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &9205870857900950205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2319404433083915974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73180ef03f91d00429c53e3afc750da2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceButton
+  _button: {fileID: 5208946201157087590}
+  _popup: {fileID: 0}
 --- !u!1 &2526500252365705811
 GameObject:
   m_ObjectHideFlags: 0
@@ -1507,6 +1522,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4664515847735344914, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
+      propertyPath: _upgradeType
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7846423668614430561, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_text
       value: "\uD074\uB9AD \uB370\uBBF8\uC9C0 0%"
@@ -1514,10 +1533,6 @@ PrefabInstance:
     - target: {fileID: 8342796425689784062, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_Name
       value: UpgradeItem_ClickPercent
-      objectReference: {fileID: 0}
-    - target: {fileID: 4664515847735344914, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
-      propertyPath: _upgradeType
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8616080377479748365, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_text
@@ -1633,6 +1648,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 960306959e33dce479ea7d58dd3fa38d, type: 3}
+    - target: {fileID: 4664515847735344914, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
+      propertyPath: _upgradeType
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 7846423668614430561, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_text
       value: "\uC624\uB9AC \uCE5C\uAD6C \uB370\uBBF8\uC9C0 0"
@@ -1640,10 +1659,6 @@ PrefabInstance:
     - target: {fileID: 8342796425689784062, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_Name
       value: UpgradeItem_AutoFlat
-      objectReference: {fileID: 0}
-    - target: {fileID: 4664515847735344914, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
-      propertyPath: _upgradeType
-      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8616080377479748365, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_text
@@ -1759,6 +1774,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: a8c2d7ddd553aae4e8ff77679a7d4065, type: 3}
+    - target: {fileID: 4664515847735344914, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
+      propertyPath: _upgradeType
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 7846423668614430561, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_text
       value: "\uC624\uB9AC \uCE5C\uAD6C \uB370\uBBF8\uC9C0 0%"
@@ -1766,10 +1785,6 @@ PrefabInstance:
     - target: {fileID: 8342796425689784062, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_Name
       value: UpgradeItem_AutoPercent
-      objectReference: {fileID: 0}
-    - target: {fileID: 4664515847735344914, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
-      propertyPath: _upgradeType
-      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8616080377479748365, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_text
@@ -2007,6 +2022,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: abb70fb82d69dcc459c5f562ebfd2a68, type: 3}
+    - target: {fileID: 4664515847735344914, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
+      propertyPath: _upgradeType
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 4904197504730782711, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -2018,10 +2037,6 @@ PrefabInstance:
     - target: {fileID: 8342796425689784062, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_Name
       value: UpgradeItem_AllPercent
-      objectReference: {fileID: 0}
-    - target: {fileID: 4664515847735344914, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
-      propertyPath: _upgradeType
-      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 8616080377479748365, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_text

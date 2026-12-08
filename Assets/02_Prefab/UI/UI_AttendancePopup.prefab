@@ -1446,6 +1446,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7330528710102893533}
+  - component: {fileID: 6319692389305198698}
   m_Layer: 5
   m_Name: Slot7
   m_TagString: Untagged
@@ -1481,6 +1482,21 @@ RectTransform:
   m_AnchoredPosition: {x: 3.5, y: -412.5}
   m_SizeDelta: {x: 918, y: 435}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &6319692389305198698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2443596326630679914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0decaf505198bd4a8850fa2bb1bba07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 600894702136194796}
+  _highlight: {fileID: 8337093536027162986}
+  _check: {fileID: 2515634476213366687}
 --- !u!1 &2480922812994164041
 GameObject:
   m_ObjectHideFlags: 0
@@ -2402,6 +2418,7 @@ GameObject:
   - component: {fileID: 8324287007006334436}
   - component: {fileID: 4675222962952748404}
   - component: {fileID: 6564951082870985388}
+  - component: {fileID: 492089802747526674}
   m_Layer: 5
   m_Name: Slot4
   m_TagString: Untagged
@@ -2471,6 +2488,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &492089802747526674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3495211225285090172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0decaf505198bd4a8850fa2bb1bba07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 5696685657750261717}
+  _highlight: {fileID: 227786356711267829}
+  _check: {fileID: 3545960024375413545}
 --- !u!1 &3505399480894342143
 GameObject:
   m_ObjectHideFlags: 0
@@ -3031,6 +3063,7 @@ GameObject:
   - component: {fileID: 8931907678055906709}
   - component: {fileID: 5228950591066348805}
   - component: {fileID: 6010661055633519325}
+  - component: {fileID: 4212964620991985522}
   m_Layer: 5
   m_Name: Slot6
   m_TagString: Untagged
@@ -3100,6 +3133,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &4212964620991985522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4102832377368902413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0decaf505198bd4a8850fa2bb1bba07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 5152114898840088484}
+  _highlight: {fileID: 8036426712072092748}
+  _check: {fileID: 4529991664441290956}
 --- !u!1 &4228153180196696965
 GameObject:
   m_ObjectHideFlags: 0
@@ -4074,6 +4122,7 @@ GameObject:
   - component: {fileID: 412844332996102580}
   - component: {fileID: 3953812845598812452}
   - component: {fileID: 3252757181175449340}
+  - component: {fileID: 1874922464108045065}
   m_Layer: 5
   m_Name: Slot5
   m_TagString: Untagged
@@ -4143,6 +4192,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &1874922464108045065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5097517606048649004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0decaf505198bd4a8850fa2bb1bba07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 4121295287224589189}
+  _highlight: {fileID: 2710947669530066531}
+  _check: {fileID: 491571072753483435}
 --- !u!1 &5150048018684807441
 GameObject:
   m_ObjectHideFlags: 0
@@ -4154,6 +4218,7 @@ GameObject:
   - component: {fileID: 323159221560004489}
   - component: {fileID: 3970032988119822105}
   - component: {fileID: 3234355626950623425}
+  - component: {fileID: 343277071423714859}
   m_Layer: 5
   m_Name: Slot3
   m_TagString: Untagged
@@ -4223,6 +4288,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &343277071423714859
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5150048018684807441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0decaf505198bd4a8850fa2bb1bba07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 4104864038209363384}
+  _highlight: {fileID: 5577494708770463356}
+  _check: {fileID: 6962033446622048323}
 --- !u!1 &5243079511635986155
 GameObject:
   m_ObjectHideFlags: 0
@@ -5419,6 +5499,7 @@ GameObject:
   - component: {fileID: 2071514354529347909}
   - component: {fileID: 3448362287668595157}
   - component: {fileID: 3756518324491281933}
+  - component: {fileID: 7319405361326099645}
   m_Layer: 5
   m_Name: Slot2
   m_TagString: Untagged
@@ -5488,6 +5569,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7319405361326099645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6898333401586626525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0decaf505198bd4a8850fa2bb1bba07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 2320480623612885876}
+  _highlight: {fileID: 4766812194821520756}
+  _check: {fileID: 1249242409777110732}
 --- !u!1 &6922429960797393624
 GameObject:
   m_ObjectHideFlags: 0
@@ -6420,6 +6516,7 @@ GameObject:
   - component: {fileID: 6555435311205323716}
   - component: {fileID: 544974609598419198}
   - component: {fileID: 3925491406528244890}
+  - component: {fileID: 4385478243947001922}
   m_Layer: 5
   m_Name: UI_AttendancePopup
   m_TagString: Untagged
@@ -6526,6 +6623,29 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &4385478243947001922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8160099125596828435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 392300d6b88a6b145881307daf1064c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendancePopup
+  _slots:
+  - {fileID: 8035401703880149949}
+  - {fileID: 7319405361326099645}
+  - {fileID: 343277071423714859}
+  - {fileID: 492089802747526674}
+  - {fileID: 1874922464108045065}
+  - {fileID: 4212964620991985522}
+  - {fileID: 6319692389305198698}
+  _claimButton: {fileID: 1803354095880356334}
+  _closeButton: {fileID: 7265999942549944037}
+  _messageText: {fileID: 5418394000826805190}
 --- !u!1 &8200590151696863296
 GameObject:
   m_ObjectHideFlags: 0
@@ -6936,6 +7056,7 @@ GameObject:
   - component: {fileID: 4116947692051740616}
   - component: {fileID: 740317068113778520}
   - component: {fileID: 1278174342618806400}
+  - component: {fileID: 8035401703880149949}
   m_Layer: 5
   m_Name: Slot1
   m_TagString: Untagged
@@ -7005,3 +7126,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8035401703880149949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8801974204687446352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0decaf505198bd4a8850fa2bb1bba07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
+  _dayText: {fileID: 407902994095203833}
+  _highlight: {fileID: 2345904187171976887}
+  _check: {fileID: 3302908021246154972}
