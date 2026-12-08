@@ -331,4 +331,145 @@ public class AttendanceTests
         Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
         Assert.That(attendance.LastClaimDay, Is.EqualTo(11));
     }
+
+    [Test]
+    public void 마지막_수령일이_10이고_받은_칸_수가_1인_기록이_날짜_번호_11로_수령하면_성공하고_2일차와_칸_수_2다()
+    {
+        // 준비: 마지막 수령일 10, 받은 칸 수 1인 기록을 만든다.
+        Attendance attendance = new Attendance(1, 10);
+
+        // 실행: 날짜 번호 11로 수령한다.
+        bool result = attendance.TryClaim(11, out int claimedDay);
+
+        // 확인: 성공하고 2일차, 받은 칸 수 2다.
+        Assert.That(result, Is.True);
+        Assert.That(claimedDay, Is.EqualTo(2));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void 받은_칸_수가_3이면_받을_일차는_4다()
+    {
+        // 준비: 받은 칸 수 3인 기록을 만든다.
+        Attendance attendance = new Attendance(3, 10);
+
+        // 확인: 받을 일차는 4다.
+        Assert.That(attendance.GetClaimableDay(), Is.EqualTo(4));
+    }
+
+    [Test]
+    public void 받은_칸_수가_2이고_마지막_수령일이_10일_때_오늘이_11이면_화면_칸_수는_2다()
+    {
+        // 준비: 받은 칸 수 2, 마지막 수령일 10인 기록을 만든다.
+        Attendance attendance = new Attendance(2, 10);
+
+        // 확인: 화면 칸 수는 2다.
+        Assert.That(attendance.GetDisplayedClaimedCount(11), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void 일곱_일을_연달아_수령한_기록이_다음_날_수령하면_1일차이고_칸_수는_1이다()
+    {
+        // 준비: 마지막 수령일 16, 받은 칸 수 7인 기록(날짜 번호 10~16 연속 수령)을 만든다.
+        Attendance attendance = new Attendance(7, 16);
+
+        // 실행: 다음 날 수령한다.
+        bool result = attendance.TryClaim(17, out int claimedDay);
+
+        // 확인: 성공하고 1일차, 받은 칸 수 1이다.
+        Assert.That(result, Is.True);
+        Assert.That(claimedDay, Is.EqualTo(1));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 마지막_수령일이_10이고_받은_칸_수가_1인_기록이_6일_뒤인_16으로_수령하면_2일차다()
+    {
+        // 준비: 마지막 수령일 10, 받은 칸 수 1인 기록을 만든다.
+        Attendance attendance = new Attendance(1, 10);
+
+        // 실행: 6일 뒤인 16으로 수령한다.
+        attendance.TryClaim(16, out int claimedDay);
+
+        // 확인: 2일차를 받는다.
+        Assert.That(claimedDay, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void 받은_칸_수가_6이고_마지막_수령일이_10인_기록이_11로_수령하면_7일차이고_칸_수는_7이다()
+    {
+        // 준비: 받은 칸 수 6, 마지막 수령일 10인 기록을 만든다.
+        Attendance attendance = new Attendance(6, 10);
+
+        // 실행: 11로 수령한다.
+        attendance.TryClaim(11, out int claimedDay);
+
+        // 확인: 7일차이고 받은 칸 수는 7이다.
+        Assert.That(claimedDay, Is.EqualTo(7));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(7));
+    }
+
+    [Test]
+    public void 받은_칸_수가_7이면_받을_일차는_1이다()
+    {
+        // 준비: 받은 칸 수 7인 기록을 만든다.
+        Attendance attendance = new Attendance(7, 10);
+
+        // 확인: 받을 일차는 1이다.
+        Assert.That(attendance.GetClaimableDay(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 받은_칸_수가_7이고_마지막_수령일이_10일_때_오늘이_10이면_화면_칸_수는_7이다()
+    {
+        // 준비: 받은 칸 수 7, 마지막 수령일 10인 기록을 만든다.
+        Attendance attendance = new Attendance(7, 10);
+
+        // 확인: 화면 칸 수는 7이다.
+        Assert.That(attendance.GetDisplayedClaimedCount(10), Is.EqualTo(7));
+    }
+
+    [Test]
+    public void 받은_칸_수가_7이고_마지막_수령일이_10일_때_오늘이_11이면_화면_칸_수는_0이다()
+    {
+        // 준비: 받은 칸 수 7, 마지막 수령일 10인 기록을 만든다.
+        Attendance attendance = new Attendance(7, 10);
+
+        // 확인: 화면 칸 수는 0이다.
+        Assert.That(attendance.GetDisplayedClaimedCount(11), Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 받은_칸_수가_6이고_마지막_수령일이_10일_때_오늘이_11이면_화면_칸_수는_6이다()
+    {
+        // 준비: 받은 칸 수 6, 마지막 수령일 10인 기록을 만든다.
+        Attendance attendance = new Attendance(6, 10);
+
+        // 확인: 화면 칸 수는 6이다.
+        Assert.That(attendance.GetDisplayedClaimedCount(11), Is.EqualTo(6));
+    }
+
+    [Test]
+    public void 받은_칸_수가_7이고_마지막_수령일이_11일_때_오늘이_10이면_화면_칸_수는_7이다()
+    {
+        // 준비: 받은 칸 수 7, 마지막 수령일 11인 기록을 만든다.
+        Attendance attendance = new Attendance(7, 11);
+
+        // 확인: 시계를 과거로 돌렸어도 화면 칸 수는 7이다.
+        Assert.That(attendance.GetDisplayedClaimedCount(10), Is.EqualTo(7));
+    }
+
+    [Test]
+    public void 받은_칸_수가_7이고_마지막_수령일이_10인_기록이_같은_날_10으로_수령하면_실패하고_칸_수는_7_그대로다()
+    {
+        // 준비: 받은 칸 수 7, 마지막 수령일 10인 기록을 만든다.
+        Attendance attendance = new Attendance(7, 10);
+
+        // 실행: 같은 날 10으로 수령한다.
+        bool result = attendance.TryClaim(10, out _);
+
+        // 확인: 실패하고 받은 칸 수는 7 그대로다.
+        Assert.That(result, Is.False);
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(7));
+    }
 }
