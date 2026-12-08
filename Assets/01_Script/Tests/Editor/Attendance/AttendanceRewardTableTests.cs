@@ -103,6 +103,16 @@ public class AttendanceRewardTableTests
     }
 
     [Test]
+    public void 종류가_젬이고_금액이_0인_보상이_섞인_7개이면_예외가_나지_않는다()
+    {
+        // 준비: 6일차 보상이 젬이고 금액이 0인 테이블을 만든다.
+        AttendanceRewardTableSO table = CreateTableWithDay(6, CreateReward(CurrencyType.Gem, 0));
+
+        // 실행·확인: 검사해도 예외가 나지 않아야 한다.
+        Assert.DoesNotThrow(() => table.Validate());
+    }
+
+    [Test]
     public void 첫_칸만_금액이_음수이면_InvalidOperationException이_난다()
     {
         // 준비: 1일차 보상의 금액만 음수인 테이블을 만든다.
@@ -222,5 +232,21 @@ public class AttendanceRewardTableTests
 
         // 확인: Currency가 던진 ArgumentOutOfRangeException이 InnerException에 담겨 있어야 한다.
         Assert.That(exception.InnerException, Is.TypeOf<ArgumentOutOfRangeException>());
+    }
+
+    [Test]
+    public void 여러_칸이_잘못이면_가장_앞_칸의_일차가_메시지에_들어_있다()
+    {
+        // 준비: 2일차 금액이 -1이고 5일차 칸이 null인 테이블을 만든다.
+        List<AttendanceReward> rewards = CreateValidRewards();
+        rewards[1] = CreateReward(CurrencyType.Gold, -1);
+        rewards[4] = null;
+        AttendanceRewardTableSO table = CreateTable(rewards);
+
+        // 실행: 검사하고 난 예외를 받는다.
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => table.Validate());
+
+        // 확인: 가장 앞 칸인 2일차가 메시지에 들어 있어야 한다.
+        Assert.That(exception.Message, Does.Contain("2일차"));
     }
 }
