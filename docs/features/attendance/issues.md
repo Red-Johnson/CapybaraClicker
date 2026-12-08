@@ -45,7 +45,7 @@
 
 **설명**
 
-HUD의 출석 버튼을 누르면 `UI_AttendancePopup`이 열리고, 보상 표에 적힌 1~7일차 보상이 7칸에 보인다. 닫기 버튼으로 닫는다. 이 이슈에서는 출석 상태가 아직 없으므로 칸의 받음·받을 수 있음 표시는 보이지 않고 수령 버튼은 동작하지 않는다.
+HUD의 출석 버튼을 누르면 `UI_AttendancePopup`이 열리고, 보상 표에 적힌 1~7일차 보상이 7칸에 보인다. 닫기 버튼으로 닫는다. 칸의 받음·받을 수 있음 표시와 수령 버튼은 이슈 2의 동작이며, 코드에는 이미 들어 있어 이 이슈에서는 확인 대상으로 삼지 않는다.
 
 - 보상 표(`AttendanceRewardTableSO`, `AttendanceReward`)와 `Assets/07_Data/AttendanceRewardTable.asset`을 만든다. 1·2·4·5일차는 골드 100, 3·6·7일차는 젬 5다.
 - `AttendanceManager`를 `--- Manager ---` 아래에 두고, 보상 표를 연결하고 `GetReward(day)`를 준다. 로그인한 이메일이 없으면 LoginScene으로 돌아간다.
@@ -66,7 +66,7 @@ HUD의 출석 버튼을 누르면 `UI_AttendancePopup`이 열리고, 보상 표�
 
 1. Given 로그인한 계정으로 GameScene에 들어왔을 때, When HUD 출석 버튼을 누르면, Then 팝업이 열리고 7칸에 일차와 보상 종류·금액이 보인다. 1·2·4·5일차는 골드 100, 3·6·7일차는 젬 5이고 칸의 아이콘도 그에 맞다.
 2. Given 팝업이 열려 있을 때, When 닫기 버튼을 누르면, Then 팝업이 닫히고, HUD 출석 버튼을 다시 누르면 다시 열린다.
-3. Given 팝업이 열려 있을 때, Then `Confetti`, `FxGlow`, `FxRays`, `FxSparkle`이 보이지 않고, 칸에는 체크와 받을 수 있음 표시도 없다.
+3. Given 팝업이 열려 있을 때, Then `Confetti`, `FxGlow`, `FxRays`, `FxSparkle`이 보이지 않는다.
 4. Given 로그인하지 않고 GameScene을 바로 실행했을 때, When 씬이 시작되면, Then 경고가 남고 LoginScene이 열린다.
 5. Given 보상 표가 연결되지 않았거나 7칸이 아닐 때, When 플레이를 시작하면, Then Console에 예외가 찍힌다.
 

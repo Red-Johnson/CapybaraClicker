@@ -59,6 +59,7 @@ public void Validate();
 - [x] [경계] AttendanceRewardTableSO.Validate — 유효한 보상이 6개(7보다 하나 적음)이면 `InvalidOperationException`이 난다
 - [x] [경계] AttendanceRewardTableSO.Validate — 유효한 보상이 8개(7보다 하나 많음)이면 `InvalidOperationException`이 난다
 - [x] [경계] AttendanceRewardTableSO.Validate — 금액이 0인 골드 보상이 섞인 유효한 7개이면 예외가 나지 않는다
+- [x] [경계] AttendanceRewardTableSO.Validate — 종류가 젬이고 금액이 0인 보상이 섞인 유효한 7개이면 예외가 나지 않는다
 - [x] [경계] AttendanceRewardTableSO.Validate — 1일차(첫 칸)만 금액이 음수이면 `InvalidOperationException`이 난다
 - [x] [경계] AttendanceRewardTableSO.Validate — 7일차(마지막 칸)만 금액이 음수이면 `InvalidOperationException`이 난다
 
@@ -73,6 +74,7 @@ public void Validate();
 - [x] [예외] AttendanceRewardTableSO.Validate — 3일차 칸의 금액이 NaN이면 `InvalidOperationException`이 난다
 - [x] [예외] AttendanceRewardTableSO.Validate — 3일차 칸의 금액이 무한대이면 `InvalidOperationException`이 난다
 - [x] [예외] AttendanceRewardTableSO.Validate — 3일차 칸의 금액이 -1이면 `InnerException`이 `ArgumentOutOfRangeException`이다
+- [x] [예외] AttendanceRewardTableSO.Validate — 2일차 칸의 금액이 -1이고 5일차 칸이 null이면 `InvalidOperationException`이 나고 메시지에 "2일차"가 들어 있다
 
 ## Play로 확인 (시나리오로 만들지 않음)
 
@@ -80,6 +82,6 @@ public void Validate();
 
 1. Given 로그인한 계정으로 GameScene에 들어왔을 때, When HUD 출석 버튼을 누르면, Then 팝업이 열리고 7칸에 일차와 보상 종류·금액이 보인다. 1·2·4·5일차는 골드 100, 3·6·7일차는 젬 5이고 칸의 아이콘도 그에 맞다.
 2. Given 팝업이 열려 있을 때, When 닫기 버튼을 누르면, Then 팝업이 닫히고, HUD 출석 버튼을 다시 누르면 다시 열린다.
-3. Given 팝업이 열려 있을 때, Then `Confetti`, `FxGlow`, `FxRays`, `FxSparkle`이 보이지 않고, 칸에는 체크와 받을 수 있음 표시도 없다.
+3. Given 팝업이 열려 있을 때, Then `Confetti`, `FxGlow`, `FxRays`, `FxSparkle`이 보이지 않는다.
 4. Given 로그인하지 않고 GameScene을 바로 실행했을 때, When 씬이 시작되면, Then 경고가 남고 LoginScene이 열린다.
 5. Given 보상 표가 연결되지 않았거나 7칸이 아닐 때, When 플레이를 시작하면, Then Console에 예외가 찍힌다.
