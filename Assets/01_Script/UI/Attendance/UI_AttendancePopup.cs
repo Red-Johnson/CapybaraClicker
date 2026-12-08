@@ -13,11 +13,32 @@ public class UI_AttendancePopup : MonoBehaviour
     [SerializeField] private Button _closeButton;
     [SerializeField] private TextMeshProUGUI _messageText;
 
+    // 프리팹에 켜진 채로 저장된 정적 연출 이미지(Confetti, FxGlow, FxRays, FxSparkle)
+    [SerializeField] private GameObject[] _staticEffects;
+
     private readonly ClaimAttendanceUseCase _claimUseCase = new ClaimAttendanceUseCase();
 
     private void Awake()
     {
-        // 수령 버튼과 닫기 버튼 클릭을 연결한다.
+        // 1단계: 켜진 채로 저장된 정적 연출 이미지를 끈다. 연결이 빠졌으면 알린다.
+        if (_staticEffects == null)
+        {
+            Debug.LogError("UI_AttendancePopup의 _staticEffects가 연결되지 않았습니다.", this);
+            _staticEffects = new GameObject[0];
+        }
+
+        foreach (GameObject effect in _staticEffects)
+        {
+            if (effect == null)
+            {
+                Debug.LogError("UI_AttendancePopup의 _staticEffects에 비어 있는 칸이 있습니다.", this);
+                continue;
+            }
+
+            effect.SetActive(false);
+        }
+
+        // 2단계: 수령 버튼과 닫기 버튼 클릭을 연결한다.
         _claimButton.onClick.AddListener(HandleClaimClicked);
         _closeButton.onClick.AddListener(Close);
     }
