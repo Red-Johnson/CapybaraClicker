@@ -157,4 +157,152 @@ public class AttendanceTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new Attendance(0, Attendance.NeverClaimedDay - 1));
     }
+
+    [Test]
+    public void 받은_적_없는_기록에_오늘_날짜_번호를_주면_받을_수_있다()
+    {
+        // 준비: 받은 적 없는 기록을 만든다.
+        Attendance attendance = new Attendance();
+
+        // 확인: 오늘 받을 수 있어야 한다.
+        Assert.That(attendance.CanClaim(DayNumberAfter(0)), Is.True);
+    }
+
+    [Test]
+    public void 받은_적_없는_기록이면_받을_일차는_1이다()
+    {
+        // 준비: 받은 적 없는 기록을 만든다.
+        Attendance attendance = new Attendance();
+
+        // 확인: 받을 일차는 1이다.
+        Assert.That(attendance.GetClaimableDay(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 받은_적_없는_기록이_오늘_수령하면_성공하고_일차는_1이다()
+    {
+        // 준비: 받은 적 없는 기록을 만든다.
+        Attendance attendance = new Attendance();
+
+        // 실행: 오늘 수령한다.
+        bool result = attendance.TryClaim(DayNumberAfter(0), out int claimedDay);
+
+        // 확인: 성공하고 1일차를 받는다.
+        Assert.That(result, Is.True);
+        Assert.That(claimedDay, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 받은_적_없는_기록이_오늘_수령하면_받은_칸_수는_1이고_마지막_수령일은_오늘이다()
+    {
+        // 준비: 받은 적 없는 기록을 만든다.
+        Attendance attendance = new Attendance();
+        long today = DayNumberAfter(0);
+
+        // 실행: 오늘 수령한다.
+        attendance.TryClaim(today, out _);
+
+        // 확인: 받은 칸 수는 1, 마지막 수령일은 오늘 날짜 번호다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+        Assert.That(attendance.LastClaimDay, Is.EqualTo(today));
+    }
+
+    [Test]
+    public void 한국_시간_4시_59분_59초와_5시_정각이면_5시_정각의_번호가_하루_크다()
+    {
+        // 실행: 한국 시간 4시 59분 59초(UTC 20시 1초 전)와 5시 정각의 번호를 구한다.
+        long beforeFive = Attendance.GetDayNumber(DayStartUtc.AddSeconds(-1));
+        long five = Attendance.GetDayNumber(DayStartUtc);
+
+        // 확인: 5시 정각의 번호가 하루 큰 값이다.
+        Assert.That(five, Is.EqualTo(beforeFive + 1));
+    }
+
+    [Test]
+    public void 한국_시간_오전_5시와_다음_날_오전_4시_59분_59초이면_두_번호가_같다()
+    {
+        // 실행: 오전 5시와 다음 날 오전 4시 59분 59초의 번호를 구한다.
+        long five = Attendance.GetDayNumber(DayStartUtc);
+        long nextDayBeforeFive = Attendance.GetDayNumber(DayStartUtc.AddDays(1).AddSeconds(-1));
+
+        // 확인: 두 번호가 같아야 한다.
+        Assert.That(nextDayBeforeFive, Is.EqualTo(five));
+    }
+
+    [Test]
+    public void 마지막_수령일이_10이고_오늘이_10이면_받을_수_없다()
+    {
+        // 준비: 마지막 수령일이 10인 기록을 만든다.
+        Attendance attendance = new Attendance(1, 10);
+
+        // 확인: 같은 날이므로 받을 수 없다.
+        Assert.That(attendance.CanClaim(10), Is.False);
+    }
+
+    [Test]
+    public void 마지막_수령일이_10이고_오늘이_11이면_받을_수_있다()
+    {
+        // 준비: 마지막 수령일이 10인 기록을 만든다.
+        Attendance attendance = new Attendance(1, 10);
+
+        // 확인: 하루 뒤이므로 받을 수 있다.
+        Assert.That(attendance.CanClaim(11), Is.True);
+    }
+
+    [Test]
+    public void 오늘_이미_수령한_기록이_같은_날_다시_수령하면_실패하고_일차는_0이다()
+    {
+        // 준비: 오늘 한 번 수령한다.
+        Attendance attendance = new Attendance();
+        long today = DayNumberAfter(0);
+        attendance.TryClaim(today, out _);
+
+        // 실행: 같은 날 다시 수령한다.
+        bool result = attendance.TryClaim(today, out int claimedDay);
+
+        // 확인: 실패하고 일차는 0이다.
+        Assert.That(result, Is.False);
+        Assert.That(claimedDay, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 오늘_이미_수령한_기록이_같은_날_다시_수령해도_받은_칸_수는_1_그대로다()
+    {
+        // 준비: 오늘 한 번 수령한다.
+        Attendance attendance = new Attendance();
+        long today = DayNumberAfter(0);
+        attendance.TryClaim(today, out _);
+
+        // 실행: 같은 날 다시 수령한다.
+        attendance.TryClaim(today, out _);
+
+        // 확인: 받은 칸 수는 1 그대로다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 마지막_수령일이_11이고_오늘이_10이면_받을_수_없다()
+    {
+        // 준비: 마지막 수령일이 11인 기록을 만든다.
+        Attendance attendance = new Attendance(1, 11);
+
+        // 확인: 기기 시계를 과거로 돌린 상태이므로 받을 수 없다.
+        Assert.That(attendance.CanClaim(10), Is.False);
+    }
+
+    [Test]
+    public void 마지막_수령일이_11이고_오늘이_10이면_수령은_실패하고_기록은_그대로다()
+    {
+        // 준비: 마지막 수령일이 11인 기록을 만든다.
+        Attendance attendance = new Attendance(1, 11);
+
+        // 실행: 하루 전 날짜로 수령한다.
+        bool result = attendance.TryClaim(10, out int claimedDay);
+
+        // 확인: 실패하고 받은 칸 수와 마지막 수령일은 그대로다.
+        Assert.That(result, Is.False);
+        Assert.That(claimedDay, Is.EqualTo(0));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+        Assert.That(attendance.LastClaimDay, Is.EqualTo(11));
+    }
 }
