@@ -24,18 +24,19 @@ public class UI_AttendancePopup : MonoBehaviour
         if (_staticEffects == null)
         {
             Debug.LogError("UI_AttendancePopup의 _staticEffects가 연결되지 않았습니다.", this);
-            _staticEffects = new GameObject[0];
         }
-
-        foreach (GameObject effect in _staticEffects)
+        else
         {
-            if (effect == null)
+            foreach (GameObject effect in _staticEffects)
             {
-                Debug.LogError("UI_AttendancePopup의 _staticEffects에 비어 있는 칸이 있습니다.", this);
-                continue;
-            }
+                if (effect == null)
+                {
+                    Debug.LogError("UI_AttendancePopup의 _staticEffects에 비어 있는 칸이 있습니다.", this);
+                    continue;
+                }
 
-            effect.SetActive(false);
+                effect.SetActive(false);
+            }
         }
 
         // 2단계: 수령 버튼과 닫기 버튼 클릭을 연결한다.
