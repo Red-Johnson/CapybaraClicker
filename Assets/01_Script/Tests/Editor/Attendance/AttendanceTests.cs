@@ -153,6 +153,32 @@ public class AttendanceTests
     }
 
     [Test]
+    public void 받은_칸_수_0과_7로_만들면_예외_없이_그_값이_된다()
+    {
+        // 실행: 경계 값 0과 7로 만든다.
+        Attendance zero = new Attendance(0, Attendance.NeverClaimedDay);
+        Attendance seven = new Attendance(7, Attendance.NeverClaimedDay);
+
+        // 확인: 받은 칸 수가 각각 0과 7이다.
+        Assert.That(zero.ClaimedCount, Is.EqualTo(0));
+        Assert.That(seven.ClaimedCount, Is.EqualTo(7));
+    }
+
+    [Test]
+    public void 받은_칸_수_음수_1로_만들면_범위_예외가_난다()
+    {
+        // 실행·확인: ArgumentOutOfRangeException이 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Attendance(-1, Attendance.NeverClaimedDay));
+    }
+
+    [Test]
+    public void 받은_칸_수_8로_만들면_범위_예외가_난다()
+    {
+        // 실행·확인: ArgumentOutOfRangeException이 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Attendance(8, Attendance.NeverClaimedDay));
+    }
+
+    [Test]
     public void 유효하지_않은_날짜_번호는_만들_때_예외가_난다()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new Attendance(0, Attendance.NeverClaimedDay - 1));
