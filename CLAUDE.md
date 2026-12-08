@@ -14,18 +14,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 용어
 
-| 기획의 말 | 코드 이름 |
-| --- | --- |
-| 카피바라 | Capybara |
-| 오리의 자동 공격 | AutoClicker |
-| 골드·젬 | CurrencyType.Gold, CurrencyType.Gem |
-| 재화(종류+금액 값 객체) | Currency |
-| 재화 매니저 | CurrencyManager |
-| 재화 저장소 | ICurrencyRepository, PlayerPrefsCurrencyRepository |
-| 클릭 파워·자동 파워 | ClickPower, AutoPower |
-| 업그레이드 | UpgradeType, UpgradeSpec |
-| 계정 | Account, PlayerId |
-| 출석 | AttendanceManager |
+
+| 기획의 말          | 코드 이름                                              |
+| -------------- | -------------------------------------------------- |
+| 카피바라           | Capybara                                           |
+| 오리의 자동 공격      | AutoClicker                                        |
+| 골드·젬           | CurrencyType.Gold, CurrencyType.Gem                |
+| 재화(종류+금액 값 객체) | Currency                                           |
+| 재화 매니저         | CurrencyManager                                    |
+| 재화 저장소         | ICurrencyRepository, PlayerPrefsCurrencyRepository |
+| 클릭 파워·자동 파워    | ClickPower, AutoPower                              |
+| 업그레이드          | UpgradeType, UpgradeSpec                           |
+| 계정             | Account, PlayerId                                  |
+| 출석             | AttendanceManager                                  |
+
 
 ## 파일 자리
 
@@ -49,15 +51,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Microsoft .NET 코딩 컨벤션을 따른다.
 
-| 대상 | 규칙 | 예 |
-| --- | --- | --- |
-| 클래스·메서드·프로퍼티·이벤트 | PascalCase | Capybara, Hit, ClickPower |
-| private 필드 | _camelCase | _clickPower |
-| 매개변수·지역 변수 | camelCase | damage |
-| const·static readonly | PascalCase | MaxLevel |
-| 인터페이스 | I + PascalCase | IFeedback |
-| 들여쓰기 | 공백 4칸 | |
-| 중괄호 | 새 줄에서 연다 | |
+
+| 대상                    | 규칙             | 예                         |
+| --------------------- | -------------- | ------------------------- |
+| 클래스·메서드·프로퍼티·이벤트      | PascalCase     | Capybara, Hit, ClickPower |
+| private 필드            | \_camelCase    | \_clickPower              |
+| 매개변수·지역 변수            | camelCase      | damage                    |
+| const·static readonly | PascalCase     | MaxLevel                  |
+| 인터페이스                 | I + PascalCase | IFeedback                 |
+| 들여쓰기                  | 공백 4칸          |                           |
+| 중괄호                   | 새 줄에서 연다       |                           |
+
 
 Unity에서 더 지키는 것:
 
@@ -83,3 +87,27 @@ Unity에서 더 지키는 것:
 - 커밋과 푸시는 작업 단위별로 나눈다. 한 커밋에는 하나의 목적만 담고(예: Skill 추가, 스크립트 추가, 씬 연결), 서로 다른 작업의 파일을 한 커밋에 섞지 않는다. 스크립트와 그 `.meta`는 함께 묶는다. 커밋을 모두 만든 뒤 한 번에 푸시한다.
 - 커밋 메시지는 `feat:`, `fix:`, `refactor:`, `chore:` 접두사와 한국어 요약 한 줄로 쓴다.
 - 작업 트리에 내가 만들지 않은 변경이 있으면 diff를 열어 내용을 확인하고, 별도 커밋으로 분리해 알린다.
+
+
+
+##  TDD 이슈 사이클
+
+`docs/features/{기능}/[issues.md](http://issues.md)`의 이슈는 한 이슈씩 이 순서로 만든다. N은 이슈 번호다.
+
+1\. `/test-scenarios N`: 시그니처와 테스트 시나리오를 정한다 (Skill)
+
+2\. `/tdd-red N`: 실패하는 테스트와 stub을 쓴다 (Skill)
+
+3\. `/tdd-green N`: 테스트가 모두 통과하는 만큼만 구현한다 (Skill)
+
+4\. 화면 연결과 Play 확인: Green이 만들지 않은 화면을 연결하고, 「Play로 확인」 완료 조건은 사람이 Play에서 본다
+
+5\. `ac-verifier` 에이전트: 완료 조건을 따로 검증한다. 테스트 통과가 완료 조건 충족은 아니다
+
+6\. `/tdd-refactor N`: 테스트를 지키며 구조를 고친다. 테스트가 깨지면 바로 되돌린다
+
+7\. 커밋
+
+단계마다 사람이 결과를 본다. 사람이 부르지 않은 다음 단계를 스스로 시작하지 않는다.
+
+완료 조건 검증이나 Play에서 빠진 곳이 나오면, EditMode 테스트로 확인할 수 있는 것은 실패하는 테스트부터 더한다(2단계로 돌아간다).
