@@ -105,7 +105,10 @@ public class UI_RoulettePopup : MonoBehaviour
         Unsubscribe();
         RouletteManager.Instance.OnRouletteChanged += HandleRouletteChanged;
 
-        // 3단계: 도는 상태와 연출을 처음으로 되돌리고 화면을 그린다.
+        // 3단계: 새 날이면 횟수를 채운다. 열 때만 판정하므로 열려 있는 동안에는 다시 부르지 않는다.
+        _spinUseCase.ResetIfNewDay();
+
+        // 4단계: 도는 상태와 연출을 처음으로 되돌리고 화면을 그린다.
         _isSpinning = false;
         ResetEffects();
         Refresh();

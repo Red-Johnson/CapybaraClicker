@@ -8,6 +8,7 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
     [SerializeField] private RouletteRewardTableSO _rewardTable;
 
     private Roulette _roulette;
+    private IDateProvider _dateProvider;
 
     // 돌리기나 당첨 지움으로 기록이 바뀔 때 구독자에게 알린다. 매니저는 누가 듣는지 모른다.
     public event Action OnRouletteChanged;
@@ -23,6 +24,9 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
 
     // 지금 돌릴 수 있는지
     public bool CanSpin => _roulette.CanSpin;
+
+    // 지금 시각의 날짜 번호 (한국 시간 오전 5시 기준, 출석의 계산을 그대로 쓴다)
+    private long Today => Attendance.GetDayNumber(_dateProvider.UtcNow);
 
     protected override void Awake()
     {
@@ -50,8 +54,23 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
 
         _rewardTable.Validate();
 
-        // 4단계: 하루 횟수가 다 남은 새 기록을 만든다. (저장은 이후 작업에서 더한다)
-        _roulette = new Roulette(_rewardTable.DailySpinLimit);
+        // 4단계: 날짜 공급자와 초기화한 적 없는 새 기록을 만든다. 횟수는 팝업을 열 때 채워진다. (저장은 이후 작업에서 더한다)
+        _dateProvider = new DeviceDateProvider();
+        _roulette = new Roulette(0);
+    }
+
+    // 새 날이면 남은 횟수를 하루 횟수로 채운다. 바뀌었을 때만 알린다. 팝업을 열 때만 부른다.
+    public bool ResetIfNewDay()
+    {
+        // 1단계: 오늘 날짜 번호로 초기화를 시도한다. 새 날이 아니면 아무것도 하지 않는다.
+        if (!_roulette.TryReset(Today, DailySpinLimit))
+        {
+            return false;
+        }
+
+        // 2단계: 변화를 알린다.
+        OnRouletteChanged?.Invoke();
+        return true;
     }
 
     // 칸(0~5)의 보상을 읽는다.

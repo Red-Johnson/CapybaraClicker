@@ -7,6 +7,12 @@ public class SpinRouletteUseCase
         return RouletteManager.Instance.CanSpin;
     }
 
+    // 팝업을 열 때 새 날이면 남은 횟수를 하루 횟수로 채운다. 채웠으면 true를 돌려준다.
+    public bool ResetIfNewDay()
+    {
+        return RouletteManager.Instance.ResetIfNewDay();
+    }
+
     // 룰렛을 돌려 당첨 칸(0~5)을 돌려준다. 돌릴 수 없으면 아무것도 하지 않고 false를 돌려준다.
     public bool Execute(out int slot)
     {
