@@ -25,6 +25,12 @@ public class Roulette
     // 돌릴 수 있는지: 횟수가 남았고 지급 전 당첨이 없어야 한다.
     public bool CanSpin => _remainingCount > 0 && _pendingSlot == NoPendingSlot;
 
+    // 오늘 기준으로 돌릴 수 있는지 읽기만 한다. 새 날이면 팝업을 열 때 채워지므로 참이고, 아니면 남은 횟수가 있어야 참이다. 기록은 바꾸지 않는다.
+    public bool CanSpinOn(long today)
+    {
+        return today > _resetDay || _remainingCount > 0;
+    }
+
     // 값으로 만든다. 범위를 벗어난 값이면 예외를 던진다.
     public Roulette(int remainingCount, int pendingSlot = NoPendingSlot, long resetDay = NeverResetDay)
     {
