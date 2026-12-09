@@ -117,6 +117,110 @@ public class RouletteTests
     }
 
     [Test]
+    public void 초기화한_적_없는_기록을_오늘로_초기화하면_횟수가_채워지고_초기화_날짜가_오늘이_된다()
+    {
+        // 준비: 초기화한 적 없고 남은 횟수 0인 기록을 만든다.
+        Roulette roulette = new Roulette(0);
+
+        // 실행: 오늘(날짜 번호 100)로 하루 횟수 3만큼 초기화한다.
+        bool reset = roulette.TryReset(100, 3);
+
+        // 확인: 초기화되어 남은 횟수가 3, 초기화 날짜가 100이다.
+        Assert.IsTrue(reset);
+        Assert.AreEqual(3, roulette.RemainingCount);
+        Assert.AreEqual(100, roulette.ResetDay);
+    }
+
+    [Test]
+    public void 새_기록의_초기화_날짜는_없음이다()
+    {
+        Assert.AreEqual(Roulette.NeverResetDay, new Roulette(3).ResetDay);
+    }
+
+    [Test]
+    public void 오늘_초기화한_기록이_같은_날_다시_초기화하면_횟수가_그대로다()
+    {
+        // 준비: 오늘 초기화한 뒤 1회 쓴 기록을 만든다.
+        Roulette roulette = new Roulette(0);
+        roulette.TryReset(100, 3);
+        roulette.TrySpin(1);
+        roulette.TryClaimPending(out int _);
+
+        // 실행: 같은 날 다시 초기화한다.
+        bool reset = roulette.TryReset(100, 3);
+
+        // 확인: 초기화되지 않고 남은 횟수는 2 그대로다.
+        Assert.IsFalse(reset);
+        Assert.AreEqual(2, roulette.RemainingCount);
+        Assert.AreEqual(100, roulette.ResetDay);
+    }
+
+    [Test]
+    public void 어제_초기화하고_횟수를_모두_쓴_기록을_오늘로_초기화하면_횟수가_채워진다()
+    {
+        // 준비: 어제(99) 초기화하고 횟수를 모두 쓴 기록을 만든다.
+        Roulette roulette = new Roulette(0, Roulette.NoPendingSlot, 99);
+
+        // 실행: 오늘(100)로 초기화한다.
+        bool reset = roulette.TryReset(100, 3);
+
+        // 확인: 횟수가 3으로 채워지고 초기화 날짜가 100이 된다.
+        Assert.IsTrue(reset);
+        Assert.AreEqual(3, roulette.RemainingCount);
+        Assert.AreEqual(100, roulette.ResetDay);
+    }
+
+    [Test]
+    public void 초기화_날짜가_오늘보다_뒤인_기록은_초기화해도_바뀌지_않는다()
+    {
+        // 준비: 초기화 날짜가 101인 기록을 오늘 100(시계를 과거로 돌린 상태)에 초기화한다.
+        Roulette roulette = new Roulette(0, Roulette.NoPendingSlot, 101);
+
+        // 실행.
+        bool reset = roulette.TryReset(100, 3);
+
+        // 확인: 초기화되지 않고 횟수와 초기화 날짜가 그대로다.
+        Assert.IsFalse(reset);
+        Assert.AreEqual(0, roulette.RemainingCount);
+        Assert.AreEqual(101, roulette.ResetDay);
+    }
+
+    [Test]
+    public void 지급_전_당첨이_남은_기록을_새_날로_초기화해도_당첨은_그대로다()
+    {
+        // 준비: 어제 초기화했고 지급 전 당첨 칸 4가 남은 기록을 만든다.
+        Roulette roulette = new Roulette(0, 4, 99);
+
+        // 실행: 새 날로 초기화한다.
+        bool reset = roulette.TryReset(100, 3);
+
+        // 확인: 횟수는 채워지지만 당첨 칸은 그대로다.
+        Assert.IsTrue(reset);
+        Assert.AreEqual(3, roulette.RemainingCount);
+        Assert.AreEqual(4, roulette.PendingSlot);
+    }
+
+    [Test]
+    public void 하루_횟수가_늘어난_표로_같은_날_초기화해도_횟수가_늘지_않는다()
+    {
+        // 준비: 오늘 초기화하고 남은 횟수가 3인 기록을 만든다.
+        Roulette roulette = new Roulette(3, Roulette.NoPendingSlot, 100);
+
+        // 실행: 하루 횟수가 5로 바뀐 표로 같은 날 초기화한다.
+        bool reset = roulette.TryReset(100, 5);
+
+        // 확인: 늘지 않고 3 그대로다.
+        Assert.IsFalse(reset);
+        Assert.AreEqual(3, roulette.RemainingCount);
+    }
+
+    [Test]
+    public void 초기화_날짜가_없음값보다_작으면_예외가_난다()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Roulette(1, Roulette.NoPendingSlot, -2));
+    }
+
+    [Test]
     public void 남은_횟수가_음수이면_예외가_난다()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new Roulette(-1));
