@@ -48,6 +48,7 @@
 4. 보상 수령 버튼을 누르면 해당 일차의 칸에 완료 연출(체크가 커지며 나타남)이 나오고 보상이 즉시 지급된다.
 5. 오늘 이미 받았으면 수령 버튼은 비활성화되고 안내 글은 "오늘 보상을 이미 받았어요."로 바뀐다. 오늘 받을 수 있으면 "오늘 출석 보상을 받으세요."를 보인다.
 6. 수령한 뒤에도 팝업은 열려 있고, 닫기 버튼으로 닫는다.
+7. HUD 출석 버튼 아이콘에는 오늘 보상을 받을 수 있는 동안 RedDot(작은 빨간 점)이 뜬다. 수령하면 꺼진다. 점은 접속할 때, 수령할 때, 팝업을 닫을 때, 앱에 돌아올 때 다시 판단한다. (이슈 7. 아직 코드에 없다.)
 
 ## 저장
 
@@ -84,7 +85,7 @@
 | UseCase | `ClaimAttendanceUseCase` | `CanExecute`, `Execute`. 수령 후 `CurrencyManager.Add`로 보상을 지급한다. |
 | UI | `UI_AttendancePopup` | 7칸, 수령 버튼, 안내 글, 닫기 버튼. 출석 변화 이벤트를 구독해 갱신한다. |
 | UI | `UI_AttendanceSlot` | 칸 하나의 글, 받을 수 있음 표시, 받음 표시와 연출 |
-| UI | `UI_AttendanceButton` | HUD 출석 버튼 클릭 처리와 접속 시 자동 열기 |
+| UI | `UI_AttendanceButton` | HUD 출석 버튼 클릭 처리와 접속 시 자동 열기. RedDot 표시는 이슈 7에서 더한다. |
 | Test | `AttendanceTests` | `Attendance` 규칙 테스트 12개 |
 
 씬에서는 `--- Manager ---` 아래에 `AttendanceManager`를 두고, `UI_AttendancePopup`은 꺼 둔 채 `UI_AttendanceButton`이 연다.
@@ -92,5 +93,5 @@
 ## 비고
 
 - `UI_AttendanceSlot`은 `Day` 글만 바꾼다. 프리팹에서 `Day` 글의 둘째 줄이 `Amount` 글로 이어져 보이는 구조(Linked 오버플로)라서 `Amount` 글을 직접 바꾸면 둘째 줄이 사라진다.
-- HUD 출석 버튼의 RedDot은 연결하지 않았다. 요청에 없어서 뺐다.
+- HUD 출석 버튼의 RedDot은 지금 코드에 연결돼 있지 않다. 이후 요청으로 넣기로 했고 이슈 7에서 연결한다. 프리팹의 `RedDot`은 꺼진 채로 저장돼 있다.
 - 서버 저장으로 바꿀 때는 `IAttendanceRepository`와 `ITimeProvider`의 구현체만 교체한다.

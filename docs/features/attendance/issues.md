@@ -25,6 +25,7 @@
 | 4 | 접속하면 미수령일 때만 팝업이 열린다 | 접속하면 팝업이 저절로 열린다. 이미 받았으면 열리지 않는다. | US-01 | 006 |
 | 5 | 다음 날부터 일차가 이어지고 7일 뒤 1일차로 돌아간다 | 3일차에 젬이 지급되고, 7일 뒤 칸이 비며 1일차가 다시 열린다. | US-05, US-06 | 004, 005 |
 | 6 | 앱에 돌아오면 날짜를 다시 판정해 화면이 바뀐다 | 다른 창에 갔다 오면 새 날의 화면으로 바뀐다. | US-02 | 001 |
+| 7 | 출석 버튼에 받을 수 있을 때 RedDot이 뜬다 | HUD 출석 버튼에 빨간 점이 뜨고, 수령하면 꺼지고, 앱에 돌아오면 새 날 기준으로 바뀐다. | US-10 | 001, 008 |
 
 ### 현재 코드와의 관계
 
@@ -38,6 +39,7 @@
 | 4 | 자동 열기가 있다. | 없음 |
 | 5 | 순환 규칙과 테스트 12개가 있다. | 없음 |
 | 6 | 없다. | `OnApplicationFocus` 복귀 이벤트를 새로 만든다. |
+| 7 | RedDot이 연결돼 있지 않다. 프리팹에는 꺼진 `RedDot`이 있다. | `UI_AttendanceButton`에 점을 연결하고 `UI_AttendancePopup`에 `Closed` 이벤트를 더한다(ADR-008). 이슈 6이 먼저 필요하다. |
 
 ---
 
@@ -211,3 +213,33 @@ HUD의 출석 버튼을 누르면 `UI_AttendancePopup`이 열리고, 보상 표�
 2. Given 오늘 보상을 받아 팝업이 열려 있고 날짜가 그대로일 때, When 다른 창에 갔다가 돌아오면, Then 화면이 한 번 다시 그려지지만 표시와 버튼 상태는 그대로다.
 3. Given 팝업이 닫혀 있을 때, When 날짜가 바뀐 뒤 앱에 돌아와 팝업을 열면, Then 새 날 기준으로 그려져 있다.
 4. Given 팝업이 열려 있을 때, When 앱 복귀 없이 시계만 다음 날로 바뀌면, Then 화면은 이전 날짜 그대로다(폴링하지 않음).
+
+---
+
+## 이슈 7. 출석 버튼에 받을 수 있을 때 RedDot이 뜬다
+
+**설명**
+
+HUD 출석 버튼 아이콘 우상단의 `RedDot`(작은 빨간 점)이 오늘 보상을 받을 수 있는 동안 켜진다. 수령하면 꺼진다. 점을 켜고 끄는 일은 `UI_AttendanceButton`이 맡는다(ADR-008).
+
+- `UI_AttendanceButton`에 `RedDot`의 `GameObject`를 `[SerializeField]`로 더하고, 연결은 Unity Editor에서 한다. 점은 `ClaimAttendanceUseCase.CanExecute()`가 참인 동안 켠다.
+- 다시 판단하는 때는 `Start`, `AttendanceManager.OnAttendanceChanged`(수령, 앱 복귀), 출석 팝업의 `Closed` 이벤트다.
+- `UI_AttendancePopup`에 `Closed` 이벤트를 더하고 `Close`에서 낸다. 버튼은 `OnDestroy`에서 구독을 해제한다.
+- 로그인하지 않았으면 점을 켜지 않는다(기존 `Start`의 로그인 확인 안에서 처리한다).
+- 이 이슈는 이슈 6의 앱 복귀 이벤트가 있어야 앱 복귀 때의 갱신이 동작한다. 이슈 6을 먼저 한다.
+
+**앞 이슈의 결과 사용**: 이슈 6의 앱 복귀 이벤트, 이슈 2의 `CanExecute`와 `OnAttendanceChanged`, 이슈 4의 `UI_AttendanceButton`.
+
+**완료 조건: EditMode로 확인**
+
+- 없음. 점은 버튼 스크립트와 UseCase(MonoBehaviour, 싱글톤)에 기대고 있어 EditMode 테스트로 확인할 수 없다. 받을 수 있는지의 규칙은 이슈 2·5의 EditMode 조건이 이미 지킨다.
+
+**완료 조건: Play로 확인**
+
+1. Given 오늘 보상을 아직 받지 않은 계정, When GameScene에 들어오면, Then 출석 버튼 아이콘에 RedDot이 뜬다. 자동으로 열린 팝업을 닫아도 점은 남아 있다.
+2. Given 점이 떠 있을 때, When 팝업에서 수령 버튼을 누르면, Then 점이 바로 꺼진다.
+3. Given 오늘 이미 보상을 받은 계정(저장된 기록), When GameScene에 들어오면, Then 점이 뜨지 않는다.
+4. Given 오늘 보상을 받아 점이 꺼진 상태, When 기기 시계를 다음 날 오전 5시 이후로 바꾸고 다른 창에 갔다가 게임 창으로 돌아오면, Then 점이 켜진다.
+5. Given 팝업이 열려 있을 때, When 앱 복귀 없이 시계만 다음 날로 바뀐 뒤 팝업을 닫으면, Then 점이 새 날 기준으로 켜진다.
+6. Given 마지막 수령일이 오늘보다 뒤인 기록(기기 시계를 과거로 돌린 상태), When 접속하면, Then 점이 뜨지 않는다.
+7. Given 로그인하지 않고 GameScene을 바로 실행했을 때, Then 점이 뜨지 않고 LoginScene이 열린다.
