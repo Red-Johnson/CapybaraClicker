@@ -98,6 +98,25 @@ public class RouletteTests
     }
 
     [Test]
+    public void 마지막_한_번을_돌리면_성공하고_당첨을_지운_뒤에는_돌릴_수_없다()
+    {
+        // 준비: 남은 횟수 1인 기록을 만든다.
+        Roulette roulette = new Roulette(1);
+
+        // 실행: 칸 0으로 돌린다.
+        bool spun = roulette.TrySpin(0);
+
+        // 확인: 성공하고 남은 횟수 0, 당첨 칸 0이다.
+        Assert.IsTrue(spun);
+        Assert.AreEqual(0, roulette.RemainingCount);
+        Assert.AreEqual(0, roulette.PendingSlot);
+
+        // 실행·확인: 당첨을 지워도 횟수가 없어 더 돌릴 수 없다.
+        roulette.TryClaimPending(out int _);
+        Assert.IsFalse(roulette.CanSpin);
+    }
+
+    [Test]
     public void 남은_횟수가_음수이면_예외가_난다()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new Roulette(-1));

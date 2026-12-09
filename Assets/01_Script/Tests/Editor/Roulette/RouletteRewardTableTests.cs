@@ -493,4 +493,29 @@ public class RouletteRewardTableTests
         Assert.AreEqual(0, table.PickSlot(0.24));
         Assert.AreEqual(1, table.PickSlot(0.26));
     }
+
+    [Test]
+    public void 가중치가_1과_3이면_값_0_25는_누적_경계라_뒤_칸이_나온다()
+    {
+        // 준비: 첫 두 칸의 가중치가 1, 3이고 나머지가 0인 표를 만든다.
+        RouletteRewardTableSO table = CreateTableWithWeights(1, 3, 0, 0, 0, 0);
+
+        // 실행·확인: 값 0.25는 앞 칸의 누적 끝과 같으므로 뒤 칸이다.
+        Assert.AreEqual(1, table.PickSlot(0.25));
+    }
+
+    [Test]
+    public void 가중치가_첫_칸만_1이거나_마지막_칸만_1이면_어떤_값에서도_그_칸이_나온다()
+    {
+        // 준비: 첫 칸만, 마지막 칸만 가중치 1인 표를 만든다.
+        RouletteRewardTableSO firstOnly = CreateTableWithWeights(1, 0, 0, 0, 0, 0);
+        RouletteRewardTableSO lastOnly = CreateTableWithWeights(0, 0, 0, 0, 0, 1);
+
+        // 실행·확인: 0, 0.5, 0.999, 1.0 모두 그 칸이다.
+        foreach (double roll in new[] { 0, 0.5, 0.999, 1.0 })
+        {
+            Assert.AreEqual(0, firstOnly.PickSlot(roll), $"첫 칸, 값 {roll}");
+            Assert.AreEqual(5, lastOnly.PickSlot(roll), $"마지막 칸, 값 {roll}");
+        }
+    }
 }
