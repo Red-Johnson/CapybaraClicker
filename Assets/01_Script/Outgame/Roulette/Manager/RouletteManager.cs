@@ -9,6 +9,7 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
 
     private Roulette _roulette;
     private IDateProvider _dateProvider;
+    private IRouletteRepository _repository;
 
     // 돌리기나 당첨 지움으로 기록이 바뀔 때 구독자에게 알린다. 매니저는 누가 듣는지 모른다.
     public event Action OnRouletteChanged;
@@ -54,9 +55,23 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
 
         _rewardTable.Validate();
 
-        // 4단계: 날짜 공급자와 초기화한 적 없는 새 기록을 만든다. 횟수는 팝업을 열 때 채워진다. (저장은 이후 작업에서 더한다)
+        // 4단계: 날짜 공급자와 로그인한 이메일의 저장소를 만든다.
         _dateProvider = new DeviceDateProvider();
-        _roulette = new Roulette(0);
+        _repository = new PlayerPrefsRouletteRepository(email);
+
+        // 5단계: 저장된 기록을 불러온다. 범위를 벗어난 값은 맞춰서 쓴다.
+        _repository.Load(out int savedCount, out long savedResetDay, out int savedPendingSlot);
+        int pendingSlot = savedPendingSlot >= 0 && savedPendingSlot < SlotCount ? savedPendingSlot : Roulette.NoPendingSlot;
+        _roulette = new Roulette(
+            Mathf.Clamp(savedCount, 0, DailySpinLimit),
+            pendingSlot,
+            Math.Max(savedResetDay, Roulette.NeverResetDay));
+    }
+
+    // 지금 기록을 저장소에 한 번에 저장한다.
+    private void Save()
+    {
+        _repository.Save(_roulette.RemainingCount, _roulette.ResetDay, _roulette.PendingSlot);
     }
 
     // 새 날이면 남은 횟수를 하루 횟수로 채운다. 바뀌었을 때만 알린다. 팝업을 열 때만 부른다.
@@ -68,7 +83,10 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
             return false;
         }
 
-        // 2단계: 변화를 알린다.
+        // 2단계: 바뀐 기록을 저장한다.
+        Save();
+
+        // 3단계: 변화를 알린다.
         OnRouletteChanged?.Invoke();
         return true;
     }
@@ -101,7 +119,10 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         // 3단계: 기록에 횟수 차감과 당첨 칸을 남긴다.
         _roulette.TrySpin(slot);
 
-        // 4단계: 변화를 알린다.
+        // 4단계: 차감과 당첨 칸을 한 번의 저장으로 남긴다. (도는 중에 꺼져도 횟수와 당첨이 어긋나지 않게)
+        Save();
+
+        // 5단계: 변화를 알린다.
         OnRouletteChanged?.Invoke();
         return true;
     }
@@ -116,10 +137,13 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
             return false;
         }
 
-        // 2단계: 당첨 칸의 보상을 정한다.
+        // 2단계: 당첨을 지운 기록을 먼저 저장한다. 지급은 호출한 쪽이 이 뒤에 하므로 같은 당첨이 두 번 지급되지 않는다.
+        Save();
+
+        // 3단계: 당첨 칸의 보상을 정한다.
         reward = GetReward(slot);
 
-        // 3단계: 변화를 알린다.
+        // 4단계: 변화를 알린다.
         OnRouletteChanged?.Invoke();
         return true;
     }
