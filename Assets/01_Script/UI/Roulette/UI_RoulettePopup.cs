@@ -38,6 +38,9 @@ public class UI_RoulettePopup : MonoBehaviour
     [SerializeField] private float _effectStartScale = 0.8f;
     [SerializeField] private float _effectEndScale = 1.2f;
 
+    // 팝업이 닫혔을 때 알린다. HUD 버튼이 RedDot을 다시 판단한다.
+    public event System.Action Closed;
+
     private readonly SpinRouletteUseCase _spinUseCase = new SpinRouletteUseCase();
     private readonly ClaimRouletteRewardUseCase _claimUseCase = new ClaimRouletteRewardUseCase();
 
@@ -123,6 +126,9 @@ public class UI_RoulettePopup : MonoBehaviour
         ResetEffects();
         Unsubscribe();
         gameObject.SetActive(false);
+
+        // 닫혔음을 알린다.
+        Closed?.Invoke();
     }
 
     private void Unsubscribe()

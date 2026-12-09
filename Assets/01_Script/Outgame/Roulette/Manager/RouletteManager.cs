@@ -11,7 +11,7 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
     private IDateProvider _dateProvider;
     private IRouletteRepository _repository;
 
-    // 돌리기나 당첨 지움으로 기록이 바뀔 때 구독자에게 알린다. 매니저는 누가 듣는지 모른다.
+    // 돌리기, 당첨 지움, 새 날 초기화로 기록이 바뀔 때와 앱에 돌아올 때 구독자에게 알린다. 매니저는 누가 듣는지 모른다.
     public event Action OnRouletteChanged;
 
     // 하루에 돌릴 수 있는 횟수
@@ -25,6 +25,9 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
 
     // 지금 돌릴 수 있는지
     public bool CanSpin => _roulette.CanSpin;
+
+    // 오늘 기준으로 돌릴 수 있는지. 새 날이면 팝업을 열 때 채워지므로 참이다. 읽기만 하고 기록은 바꾸지 않는다.
+    public bool CanSpinToday => _roulette.CanSpinOn(Today);
 
     // 지금 시각의 날짜 번호 (한국 시간 오전 5시 기준, 출석의 계산을 그대로 쓴다)
     private long Today => Attendance.GetDayNumber(_dateProvider.UtcNow);
@@ -66,6 +69,15 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
             Mathf.Clamp(savedCount, 0, DailySpinLimit),
             pendingSlot,
             Math.Max(savedResetDay, Roulette.NeverResetDay));
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        // 앱에 돌아올 때마다 날짜가 바뀌었을 수 있으므로 알린다. 로그인하지 않아 기록이 없으면 알리지 않는다.
+        if (hasFocus && _roulette != null)
+        {
+            OnRouletteChanged?.Invoke();
+        }
     }
 
     // 지금 기록을 저장소에 한 번에 저장한다.

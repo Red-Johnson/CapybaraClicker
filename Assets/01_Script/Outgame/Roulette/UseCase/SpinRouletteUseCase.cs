@@ -7,6 +7,12 @@ public class SpinRouletteUseCase
         return RouletteManager.Instance.CanSpin;
     }
 
+    // 오늘 기준으로 돌릴 수 있는지 읽기만 한다. (RedDot용. 새 날이면 참이며 기록은 바꾸지 않는다)
+    public bool CanExecuteToday()
+    {
+        return RouletteManager.Instance.CanSpinToday;
+    }
+
     // 팝업을 열 때 새 날이면 남은 횟수를 하루 횟수로 채운다. 채웠으면 true를 돌려준다.
     public bool ResetIfNewDay()
     {
