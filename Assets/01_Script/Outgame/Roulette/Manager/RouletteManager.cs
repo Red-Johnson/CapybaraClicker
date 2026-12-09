@@ -2,16 +2,27 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 룰렛 보상 표를 들고 칸별 보상과 아이콘을 알려 주는 룰렛 매니저. 재화 지급은 하지 않는다.
+// 룰렛 기록을 들고 돌리기와 당첨 지움을 처리하며 변화를 알리는 룰렛 매니저. 재화 지급은 하지 않는다.
 public class RouletteManager : SingletonBehaviour<RouletteManager>
 {
     [SerializeField] private RouletteRewardTableSO _rewardTable;
+
+    private Roulette _roulette;
+
+    // 돌리기나 당첨 지움으로 기록이 바뀔 때 구독자에게 알린다. 매니저는 누가 듣는지 모른다.
+    public event Action OnRouletteChanged;
 
     // 하루에 돌릴 수 있는 횟수
     public int DailySpinLimit => _rewardTable.DailySpinLimit;
 
     // 룰렛 칸 수
     public int SlotCount => RouletteRewardTableSO.SlotCount;
+
+    // 남은 돌리기 횟수
+    public int RemainingCount => _roulette.RemainingCount;
+
+    // 지금 돌릴 수 있는지
+    public bool CanSpin => _roulette.CanSpin;
 
     protected override void Awake()
     {
@@ -38,6 +49,9 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         }
 
         _rewardTable.Validate();
+
+        // 4단계: 하루 횟수가 다 남은 새 기록을 만든다. (저장은 이후 작업에서 더한다)
+        _roulette = new Roulette(_rewardTable.DailySpinLimit);
     }
 
     // 칸(0~5)의 보상을 읽는다.
@@ -50,5 +64,44 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
     public Sprite GetIcon(CurrencyType type)
     {
         return _rewardTable.GetIcon(type);
+    }
+
+    // 가중치로 당첨 칸을 뽑아 돌린다. 돌릴 수 없으면 실패한다. 재화 지급은 멈춘 뒤 호출한 쪽이 한다.
+    public bool TrySpin(out int slot)
+    {
+        // 1단계: 돌릴 수 없으면 뽑지 않고 실패를 돌려준다.
+        if (!_roulette.CanSpin)
+        {
+            slot = Roulette.NoPendingSlot;
+            return false;
+        }
+
+        // 2단계: 난수를 한 번 읽어 가중치 표에서 당첨 칸을 뽑는다.
+        slot = _rewardTable.PickSlot(UnityEngine.Random.value);
+
+        // 3단계: 기록에 횟수 차감과 당첨 칸을 남긴다.
+        _roulette.TrySpin(slot);
+
+        // 4단계: 변화를 알린다.
+        OnRouletteChanged?.Invoke();
+        return true;
+    }
+
+    // 지급 전 당첨을 지우고 그 칸의 보상을 돌려준다. 당첨이 없으면 실패한다. 재화 지급은 호출한 쪽이 한다.
+    public bool TryClaimPending(out Currency reward)
+    {
+        // 1단계: 지급 전 당첨을 지운다. 없으면 실패를 돌려준다.
+        if (!_roulette.TryClaimPending(out int slot))
+        {
+            reward = default;
+            return false;
+        }
+
+        // 2단계: 당첨 칸의 보상을 정한다.
+        reward = GetReward(slot);
+
+        // 3단계: 변화를 알린다.
+        OnRouletteChanged?.Invoke();
+        return true;
     }
 }
