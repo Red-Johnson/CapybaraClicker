@@ -37,6 +37,41 @@ public class RouletteRewardTableSO : ScriptableObject
         return null;
     }
 
+    // 0 이상 1 미만의 값으로 가중치에 따라 칸(0~5)을 뽑는다. 난수는 호출한 쪽이 넘긴다. 검사를 통과한 표여야 한다.
+    public int PickSlot(double roll)
+    {
+        // 1단계: 가중치 합을 구하고, 값을 합에 곱해 누적 가중치와 견줄 위치로 바꾼다.
+        double total = 0;
+        foreach (RouletteReward reward in _rewards)
+        {
+            total += reward.Weight;
+        }
+
+        double target = roll * total;
+
+        // 2단계: 가중치를 누적해 위치가 처음으로 누적보다 작아지는 칸을 고른다. 가중치 0인 칸은 건너뛴다.
+        double cumulative = 0;
+        int lastPositive = -1;
+        for (int i = 0; i < _rewards.Count; i++)
+        {
+            double weight = _rewards[i].Weight;
+            if (weight <= 0)
+            {
+                continue;
+            }
+
+            cumulative += weight;
+            lastPositive = i;
+            if (target < cumulative)
+            {
+                return i;
+            }
+        }
+
+        // 3단계: 값이 1 이상이면 마지막으로 가중치가 0보다 큰 칸을 돌려준다.
+        return lastPositive;
+    }
+
     // 표가 규칙에 맞는지 검사한다. 틀리면 InvalidOperationException을 던진다.
     public void Validate()
     {

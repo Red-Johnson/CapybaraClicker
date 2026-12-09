@@ -420,4 +420,77 @@ public class RouletteRewardTableTests
         // 실행·확인: 골드를 조회하면 null이 나와야 한다.
         Assert.That(table.GetIcon(CurrencyType.Gold), Is.Null);
     }
+
+    // 칸 6개의 가중치만 주어진 값으로 정한 표를 만든다. 보상과 아이콘은 유효하다.
+    private RouletteRewardTableSO CreateTableWithWeights(params double[] weights)
+    {
+        List<RouletteReward> rewards = new List<RouletteReward>();
+        foreach (double weight in weights)
+        {
+            rewards.Add(CreateReward(CurrencyType.Gem, 1, weight));
+        }
+
+        return CreateTable(3, rewards, CreateValidIcons());
+    }
+
+    [Test]
+    public void 가중치가_모두_같으면_값에_따라_첫_칸_가운데_칸_마지막_칸이_나온다()
+    {
+        // 준비: 가중치가 모두 1인 표를 만든다.
+        RouletteRewardTableSO table = CreateTableWithWeights(1, 1, 1, 1, 1, 1);
+
+        // 실행·확인: 값 0은 첫 칸, 0.5는 가운데(3번 칸), 0.999는 마지막 칸이다.
+        Assert.AreEqual(0, table.PickSlot(0));
+        Assert.AreEqual(3, table.PickSlot(0.5));
+        Assert.AreEqual(5, table.PickSlot(0.999));
+    }
+
+    [Test]
+    public void 가중치가_한_칸만_1이면_어떤_값에서도_그_칸이_나온다()
+    {
+        // 준비: 칸 4(번호 3)만 가중치 1이고 나머지는 0인 표를 만든다.
+        RouletteRewardTableSO table = CreateTableWithWeights(0, 0, 0, 1, 0, 0);
+
+        // 실행·확인: 0, 0.5, 0.999, 1.0 모두 그 칸이다.
+        Assert.AreEqual(3, table.PickSlot(0));
+        Assert.AreEqual(3, table.PickSlot(0.5));
+        Assert.AreEqual(3, table.PickSlot(0.999));
+        Assert.AreEqual(3, table.PickSlot(1.0));
+    }
+
+    [Test]
+    public void 값이_1_이상이면_가중치가_0보다_큰_마지막_칸이_나온다()
+    {
+        // 준비: 마지막 칸의 가중치가 0인 표를 만든다.
+        RouletteRewardTableSO table = CreateTableWithWeights(1, 1, 1, 1, 1, 0);
+
+        // 실행·확인: 값 1.0과 그보다 큰 값은 가중치가 있는 마지막 칸(5번째, 번호 4)이다.
+        Assert.AreEqual(4, table.PickSlot(1.0));
+        Assert.AreEqual(4, table.PickSlot(1.5));
+    }
+
+    [Test]
+    public void 가중치가_0인_칸은_어떤_값에서도_나오지_않는다()
+    {
+        // 준비: 칸 1, 3, 6(번호 0, 2, 5)의 가중치가 0인 표를 만든다.
+        RouletteRewardTableSO table = CreateTableWithWeights(0, 1, 0, 1, 1, 0);
+
+        // 실행·확인: 0부터 1 직전까지 촘촘히 넣어도 가중치 0인 칸은 나오지 않는다.
+        for (int i = 0; i <= 1000; i++)
+        {
+            int slot = table.PickSlot(i / 1000.0);
+            Assert.That(slot, Is.Not.EqualTo(0).And.Not.EqualTo(2).And.Not.EqualTo(5), $"값 {i / 1000.0}");
+        }
+    }
+
+    [Test]
+    public void 가중치가_1과_3이면_값_0_24와_0_26에서_앞_칸과_뒤_칸이_나온다()
+    {
+        // 준비: 첫 두 칸의 가중치가 1, 3이고 나머지가 0인 표를 만든다.
+        RouletteRewardTableSO table = CreateTableWithWeights(1, 3, 0, 0, 0, 0);
+
+        // 실행·확인: 누적 경계 0.25 앞은 첫 칸, 뒤는 둘째 칸이다.
+        Assert.AreEqual(0, table.PickSlot(0.24));
+        Assert.AreEqual(1, table.PickSlot(0.26));
+    }
 }
