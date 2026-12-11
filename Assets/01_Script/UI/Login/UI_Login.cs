@@ -1,10 +1,12 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 로그인 화면의 입력 칸, 안내 글, 로그인 버튼을 인스펙터로 받아 가입과 로그인을 처리하는 UI 클래스
+// 로그인 화면의 입력 칸, 안내 글, 로그인 버튼을 인스펙터로 받아 가입과 로그인을 처리하고 Tab·Enter 키 조작도 받는 UI 클래스
 public class UI_Login : MonoBehaviour
 {
     [SerializeField] private TMP_InputField _emailInputField;
@@ -49,6 +51,42 @@ public class UI_Login : MonoBehaviour
 
         // 2단계: 시작 상태를 한 번 맞춘다
         Refresh();
+
+        // 3단계: 마우스 없이 바로 칠 수 있게 이메일 칸에 포커스를 둔다
+        FocusInputField(_emailInputField);
+    }
+
+    private void Update()
+    {
+        // 0단계: 불러오는 중이거나 키보드가 없으면 키 입력을 받지 않는다
+        Keyboard keyboard = Keyboard.current;
+        if (_isLoading || keyboard == null)
+        {
+            return;
+        }
+
+        // 1단계: Tab이면 이메일 → 비밀번호로, Shift+Tab이면 비밀번호 → 이메일로 포커스를 옮긴다
+        if (keyboard.tabKey.wasPressedThisFrame)
+        {
+            bool isBack = keyboard.shiftKey.isPressed;
+            FocusInputField(isBack ? _emailInputField : _passwordInputField);
+        }
+
+        // 2단계: Enter면 로그인 버튼을 누른 것처럼 처리한다
+        if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
+        {
+            if (_loginButton.interactable)
+            {
+                OnLoginButtonClicked();
+            }
+        }
+    }
+
+    // 입력 칸을 선택하고 커서를 넣어 바로 칠 수 있게 한다
+    private void FocusInputField(TMP_InputField inputField)
+    {
+        EventSystem.current?.SetSelectedGameObject(inputField.gameObject);
+        inputField.ActivateInputField();
     }
 
     private void OnDestroy()
@@ -110,6 +148,7 @@ public class UI_Login : MonoBehaviour
         if (!result.IsSuccess)
         {
             _messageText.text = GetFailMessage(result.FailReason);
+            FocusInputField(_passwordInputField);
             return;
         }
 
