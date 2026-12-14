@@ -20,10 +20,10 @@ public class TaskTest : MonoBehaviour
         if (Pointer.current.press.wasReleasedThisFrame)
         {
             Debug.Log("1. 주문을 받았습니다.");
-            
+
             // 코루틴: 커피를 맡겨 두고 바로 다음 줄로 간다.
             StartCoroutine(MakeCoffeeCoroutine());
-            
+
             Debug.Log("3. 다음 손님을 받습니다.");
         }
     }
@@ -33,7 +33,7 @@ public class TaskTest : MonoBehaviour
         yield return new WaitForSeconds(2f);
         Debug.Log("2. 커피가 완성되었습니다.");
     }
-    
+
     // 시간이 오래 걸리는 일. 10억 번 더한다.
     private long MakeCoffee()
     {

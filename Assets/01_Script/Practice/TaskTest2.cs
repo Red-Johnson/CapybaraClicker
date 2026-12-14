@@ -10,9 +10,9 @@ public class TaskTest2 : MonoBehaviour
     private void Start()
     {
         Debug.Log("카페에 오신 것을 환영합니다.");
-        
+
     }
-    
+
     // await를 쓰려고 async를 붙인다. Update는 Unity가 부르므로 async void로 둔다.
     private async void Update()
     {
@@ -28,7 +28,7 @@ public class TaskTest2 : MonoBehaviour
             Debug.Log($"커피가 나왔습니다! {sum}");
         }
     }
-    
+
     // 시간이 오래 걸리는 일. 10억 번 더한다
     private long MakeCoffee()
     {
