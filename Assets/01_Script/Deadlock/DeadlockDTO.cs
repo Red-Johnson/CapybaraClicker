@@ -13,6 +13,7 @@ public class HeroDTO
     [JsonProperty("complexity")] public int Complexity { get; set; }
     [JsonProperty("images")] public HeroImagesDTO Images { get; set; }
     [JsonProperty("colors")] public HeroColorsDTO Colors { get; set; }
+    [JsonProperty("items")] public Dictionary<string, string> Items { get; set; }
 }
 
 // 영웅 소개 글 (배경 이야기, 역할, 플레이 방식)
@@ -68,4 +69,37 @@ public class ItemPropertyDTO
     [JsonProperty("label")] public string Label { get; set; }
     [JsonProperty("prefix")] public string Prefix { get; set; }
     [JsonProperty("postfix")] public string Postfix { get; set; }
+}
+
+// Deadlock 에셋 API의 영웅 스킬 한 개. 도감에 쓰는 필드만 받는다
+public class AbilityDTO
+{
+    [JsonProperty("class_name")] public string ClassName { get; set; }
+    [JsonProperty("name")] public string Name { get; set; }
+    [JsonProperty("ability_type")] public string AbilityType { get; set; }
+    [JsonProperty("image")] public string Image { get; set; }
+    [JsonProperty("description")] public AbilityDescriptionDTO Description { get; set; }
+    [JsonProperty("properties")] public Dictionary<string, ItemPropertyDTO> Properties { get; set; }
+    [JsonProperty("upgrades")] public List<AbilityUpgradeDTO> Upgrades { get; set; }
+}
+
+// 스킬 설명. 티어 2, 3 업그레이드 설명이 따로 있다
+public class AbilityDescriptionDTO
+{
+    [JsonProperty("desc")] public string Desc { get; set; }
+    [JsonProperty("t2_desc")] public string T2Desc { get; set; }
+    [JsonProperty("t3_desc")] public string T3Desc { get; set; }
+}
+
+// 스킬 업그레이드 한 단계(티어 1, 2, 3 순서). 바뀌는 수치 목록을 담는다
+public class AbilityUpgradeDTO
+{
+    [JsonProperty("property_upgrades")] public List<AbilityPropertyUpgradeDTO> PropertyUpgrades { get; set; }
+}
+
+// 업그레이드로 바뀌는 수치 하나. 값이 숫자와 글자로 섞여 오므로 글자로 받는다
+public class AbilityPropertyUpgradeDTO
+{
+    [JsonProperty("name")] public string Name { get; set; }
+    [JsonProperty("bonus")] public string Bonus { get; set; }
 }

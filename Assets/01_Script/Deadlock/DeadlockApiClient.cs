@@ -13,6 +13,10 @@ public static class DeadlockApiClient
 
     private static readonly Dictionary<string, List<ItemDTO>> ItemCache = new();
     private static readonly Dictionary<string, Texture2D> TextureCache = new();
+    private static readonly Dictionary<int, List<AbilityDTO>> AbilityCache = new();
+
+    // 영웅의 스킬 슬롯 이름. 1~3번은 일반 스킬, 4번은 궁극기이며 이 순서로 보여 준다
+    private static readonly string[] AbilitySlots = { "signature1", "signature2", "signature3", "signature4" };
     private static List<HeroDTO> _heroCache;
 
     // Domain Reload를 끈 에디터에서는 정적 값이 Play 사이에 남으므로, Play를 시작할 때마다 캐시를 비운다
@@ -21,6 +25,7 @@ public static class DeadlockApiClient
     {
         ItemCache.Clear();
         TextureCache.Clear();
+        AbilityCache.Clear();
         _heroCache = null;
     }
 
@@ -61,6 +66,44 @@ public static class DeadlockApiClient
         items.RemoveAll(item => item.Type != "upgrade" || !item.Shopable);
         ItemCache[slotType] = items;
         return items;
+    }
+
+    // 영웅의 스킬 4개를 슬롯 순서(일반 3개, 궁극기 1개)대로 돌려준다. 실패하면 null을 돌려준다
+    public static async UniTask<List<AbilityDTO>> GetHeroAbilitiesAsync(HeroDTO hero, CancellationToken token)
+    {
+        // 이미 받은 영웅이면 다시 받지 않는다
+        if (AbilityCache.TryGetValue(hero.Id, out List<AbilityDTO> cached))
+        {
+            return cached;
+        }
+
+        // 영웅 한 명의 항목(스킬, 근접 공격)을 받아 목록으로 바꾼다
+        string json = await GetTextAsync($"{BaseUrl}/items/by-hero-id/{hero.Id}?language={Language}", token);
+        List<AbilityDTO> all = await ParseAsync<List<AbilityDTO>>(json);
+
+        if (all == null)
+        {
+            return null;
+        }
+
+        // 영웅 정보가 가리키는 슬롯 순서대로 스킬을 고른다. 공용 동작과 근접 공격은 빠진다
+        List<AbilityDTO> abilities = new();
+
+        foreach (string slot in AbilitySlots)
+        {
+            if (hero.Items != null && hero.Items.TryGetValue(slot, out string className))
+            {
+                AbilityDTO ability = all.Find(candidate => candidate.ClassName == className);
+
+                if (ability != null)
+                {
+                    abilities.Add(ability);
+                }
+            }
+        }
+
+        AbilityCache[hero.Id] = abilities;
+        return abilities;
     }
 
     // 이미지 주소의 텍스처를 돌려준다. 실패하면 null을 돌려준다

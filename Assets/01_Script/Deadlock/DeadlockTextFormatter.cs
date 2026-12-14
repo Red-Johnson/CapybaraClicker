@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine;
@@ -14,6 +15,7 @@ public static class DeadlockTextFormatter
     private const string HighlightHex = "#FFD966";
     private const string DimHex = "#9AA0AE";
     private const string EmptyText = "정보 없음";
+    private const string CooldownKey = "AbilityCooldown";
 
     private static readonly Regex SvgRegex = new(@"<svg[\s\S]*?</svg>", RegexOptions.IgnoreCase);
     private static readonly Regex BreakRegex = new(@"<br\s*/?>", RegexOptions.IgnoreCase);
@@ -147,6 +149,118 @@ public static class DeadlockTextFormatter
 
         // 맨 앞의 빈 줄은 뺀다
         return builder.ToString().TrimStart('\r', '\n');
+    }
+
+    // 스킬 종류를 한국어로 바꾼다
+    public static string AbilityTypeLabel(string abilityType)
+    {
+        return abilityType switch
+        {
+            "signature" => "스킬",
+            "ultimate" => "궁극기",
+            _ => abilityType,
+        };
+    }
+
+    // 스킬 상세 화면 위쪽에 고정으로 보여 줄 머리글(종류·쿨다운)을 만든다
+    public static string BuildAbilityHeader(AbilityDTO ability)
+    {
+        string header = $"<color={DimHex}>종류</color> {AbilityTypeLabel(ability.AbilityType)}";
+
+        // 쿨다운이 있는 스킬만 쿨다운을 한 줄 뒤에 붙인다. 패시브처럼 쿨다운이 없으면 붙이지 않는다
+        if (ability.Properties != null && ability.Properties.TryGetValue(CooldownKey, out ItemPropertyDTO cooldown))
+        {
+            List<string> lines = BuildPropertyLines(new Dictionary<string, ItemPropertyDTO> { [CooldownKey] = cooldown });
+
+            if (lines.Count > 0)
+            {
+                header += $"    {lines[0]}";
+            }
+        }
+
+        return header;
+    }
+
+    // 스킬 상세 화면의 스크롤 영역에 들어갈 설명, 수치, 티어 업그레이드를 만든다
+    public static string BuildAbilityBody(AbilityDTO ability)
+    {
+        StringBuilder builder = new();
+
+        // 설명이 없으면 "정보 없음"으로 채운다
+        AppendSection(builder, "설명", ability.Description?.Desc, EmptyText);
+
+        // 수치는 쿨다운(머리글에 있음)을 뺀 이름 있는 값만 한 줄씩 붙인다
+        List<string> lines = BuildPropertyLines(ability.Properties?
+            .Where(pair => pair.Key != CooldownKey)
+            .ToDictionary(pair => pair.Key, pair => pair.Value));
+
+        if (lines.Count > 0)
+        {
+            builder.AppendLine();
+            builder.AppendLine($"<color={HighlightHex}>수치</color>");
+
+            foreach (string line in lines)
+            {
+                builder.AppendLine(line);
+            }
+        }
+
+        // 티어 1, 2, 3 업그레이드를 순서대로 붙인다. 티어 2, 3은 설명 글이 있으면 그것을 쓴다
+        StringBuilder upgrades = new();
+
+        for (int tier = 1; tier <= 3; tier++)
+        {
+            string text = tier switch
+            {
+                2 => CleanHtml(ability.Description?.T2Desc),
+                3 => CleanHtml(ability.Description?.T3Desc),
+                _ => string.Empty,
+            };
+
+            if (text.Length == 0)
+            {
+                text = FormatUpgrade(ability, tier - 1);
+            }
+
+            if (text.Length > 0)
+            {
+                upgrades.AppendLine($"<color={DimHex}>티어 {tier}</color>  {text}");
+            }
+        }
+
+        if (upgrades.Length > 0)
+        {
+            builder.AppendLine();
+            builder.AppendLine($"<color={HighlightHex}>업그레이드</color>");
+            builder.Append(upgrades);
+        }
+
+        // 맨 앞의 빈 줄은 뺀다
+        return builder.ToString().TrimStart('\r', '\n');
+    }
+
+    // 업그레이드 한 단계의 수치 변화를 "쿨다운 -12초, 충전 +2" 모양으로 만든다. 없으면 빈 글자를 돌려준다
+    private static string FormatUpgrade(AbilityDTO ability, int index)
+    {
+        if (ability.Upgrades == null || index >= ability.Upgrades.Count || ability.Upgrades[index].PropertyUpgrades == null)
+        {
+            return string.Empty;
+        }
+
+        List<string> parts = new();
+
+        foreach (AbilityPropertyUpgradeDTO upgrade in ability.Upgrades[index].PropertyUpgrades)
+        {
+            // 이름은 수치 목록에서 한국어 라벨과 단위를 찾아 쓴다. 못 찾으면 원래 이름을 쓴다
+            ItemPropertyDTO property = null;
+            ability.Properties?.TryGetValue(upgrade.Name, out property);
+            string label = string.IsNullOrEmpty(property?.Label) ? upgrade.Name : property.Label;
+            string bonus = upgrade.Bonus ?? string.Empty;
+            string sign = bonus.StartsWith("-") || bonus.StartsWith("+") ? string.Empty : "+";
+            parts.Add($"{label} {sign}{bonus}{property?.Postfix}");
+        }
+
+        return string.Join(", ", parts);
     }
 
     // 아이템 설명 HTML을 TMP가 읽는 서식으로 정리한다
