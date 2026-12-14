@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
+using Newtonsoft.Json.Linq;
 
 // 입력한 두 수와 누른 버튼의 연산을 서버에 보내고, 돌려받은 계산 결과를 화면에 보여 주는 계산기
 public class UI_Calculate : MonoBehaviour
@@ -52,8 +53,14 @@ public class UI_Calculate : MonoBehaviour
             return;
         }
 
+        // JSON 글자를 읽어(파싱) 키로 값을 꺼낼 수 있는 객체로 바꾼다.
+        JObject json = JObject.Parse(result);
+
+        // "result" 키의 값을 꺼내 화면에 넣는다.
+        _resultText.text = json["result"].ToString();
+
         // 받은 계산 결과를 화면의 글자에 넣는다.
-        _resultText.text = result;
+        // _resultText.text = result;
     }
 
     // 서버에 두 수를 보내고, 받은 계산 결과(JSON 글자)를 돌려준다. 실패하면 null을 돌려준다.
