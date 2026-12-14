@@ -29,9 +29,11 @@ public class UI_DeadlockCodex : MonoBehaviour
     [SerializeField] private UI_DeadlockCard _cardPrefab;
     [SerializeField] private TextMeshProUGUI _statusText;
     [SerializeField] private UI_DeadlockDetail _detail;
+    [SerializeField] private UI_DeadlockDetail _abilityDetail;
 
     private CancellationToken _destroyToken;
     private int _requestId;
+    private int _abilityRequestId;
     private string _currentSlot = DeadlockTextFormatter.WeaponSlot;
 
     // 선택된 영웅 역할. null이면 필터 없이 모든 영웅을 보여 준다
@@ -201,11 +203,59 @@ public class UI_DeadlockCodex : MonoBehaviour
     {
         _detail.Show(hero.Name, accent, DeadlockTextFormatter.BuildHeroHeader(hero, accent),
             DeadlockTextFormatter.BuildHeroBody(hero), hero.Images?.IconHeroCard);
+
+        // 스킬은 따로 받아 와서 초상화 옆 아이콘 열에 채운다
+        ShowAbilitiesAsync(hero, accent).Forget();
+    }
+
+    // 영웅의 스킬을 받아 상세 화면의 아이콘 열에 채운다
+    private async UniTaskVoid ShowAbilitiesAsync(HeroDTO hero, Color accent)
+    {
+        // 1. 이 요청의 번호를 올리고, 아이콘 열을 받는 중 상태로 둔다
+        _abilityRequestId++;
+        int requestId = _abilityRequestId;
+        _detail.BeginAbilities();
+
+        // 2. 영웅의 스킬을 받는다
+        List<AbilityDTO> abilities;
+
+        try
+        {
+            abilities = await DeadlockApiClient.GetHeroAbilitiesAsync(hero, _destroyToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        // 3. 그 사이 다른 영웅이나 아이템 상세를 열었으면 이 결과는 버린다
+        if (requestId != _abilityRequestId)
+        {
+            return;
+        }
+
+        // 4. 받지 못했거나 스킬이 없으면 아이콘 열을 숨기고, 있으면 칸을 채운다
+        if (abilities == null || abilities.Count == 0)
+        {
+            _detail.HideAbilities();
+            return;
+        }
+
+        _detail.SetAbilities(abilities, accent, ability => OnAbilityClick(ability, accent));
+    }
+
+    // 스킬 아이콘을 눌렀을 때 스킬 상세 창을 연다
+    private void OnAbilityClick(AbilityDTO ability, Color accent)
+    {
+        _abilityDetail.Show(ability.Name, accent, DeadlockTextFormatter.BuildAbilityHeader(ability),
+            DeadlockTextFormatter.BuildAbilityBody(ability), ability.Image);
     }
 
     // 아이템 카드를 눌렀을 때 상세를 연다
     private void OnItemClick(ItemDTO item, Color accent)
     {
+        // 받는 중이던 스킬 요청은 버린다
+        _abilityRequestId++;
         _detail.Show(item.Name, accent, DeadlockTextFormatter.BuildItemHeader(item),
             DeadlockTextFormatter.BuildItemBody(item), item.ShopImage ?? item.Image);
     }
