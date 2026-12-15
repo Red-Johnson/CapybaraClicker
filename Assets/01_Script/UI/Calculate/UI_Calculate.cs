@@ -1,7 +1,7 @@
 using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Networking;
+using System.Collections.Generic;
 using UnityEngine.UI;
 using Newtonsoft.Json.Linq;
 
@@ -63,27 +63,16 @@ public class UI_Calculate : MonoBehaviour
         // _resultText.text = result;
     }
 
-    // 서버에 두 수를 보내고, 받은 계산 결과(JSON 글자)를 돌려준다. 실패하면 null을 돌려준다.
     private async UniTask<string> GetCalculateAsync(int number1, int number2, OperationType type)
     {
-        // Add -> add처럼 연산 이름을 경로로, 두 수를 쿼리 매개변수로 붙인다.
-        string url = $"{_url}/{type.ToString().ToLower()}?number1={number1}&number2={number2}";
-
-        // 주소로 GET 요청을 만든다.
-        using UnityWebRequest request = UnityWebRequest.Get(url);
-
-        try
+        Dictionary<string, string> parameters = new Dictionary<string, string>
         {
-            // 요청을 보내고 응답을 기다린다. UniTask로 기다리면 실패가 예외로 온다.
-            await request.SendWebRequest();
-        }
-        catch (UnityWebRequestException exception)
-        {
-            // 실패했으면 이유를 남기고 null을 돌려준다.
-            Debug.LogError($"계산하지 못했습니다: {exception.Result}, {exception.Error}");
-            return null;
-        }
+            { "number1", number1.ToString() },
+            { "number2", number2.ToString() }
+        };
 
-        return request.downloadHandler.text;
+        string path = $"/{type.ToString().ToLowerInvariant()}";
+        ServerResponse response = await ServerApi.GetAsync(path, parameters);
+        return response.IsSuccess ? response.Body : null;
     }
 }
