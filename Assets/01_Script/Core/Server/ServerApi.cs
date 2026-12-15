@@ -24,7 +24,7 @@ public static class ServerApi
             }
             catch (UnityWebRequestException exception)
             {
-                Debug.LogError($"서버 요청에 실패했습니다.: {path}, {request.error}");
+                Debug.LogError($"서버 요청에 실패했습니다.: {path}, {exception.Error}");
             }
 
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
@@ -45,5 +45,26 @@ public static class ServerApi
 
         // 완성한 주소로 위의 GetAsync를 호출한다.
         return GetAsync(path);
+
+
+    }
+
+    // JSON 본문을 실어 POST 요청을 보내고, 답이 오면 상태 코드와 본문을 돌려준다.
+    public static async UniTask<ServerResponse> PostAsync(string path, string json)
+    {
+        // 셋째 값은 본문이 JSON이라는 표시다.
+        using (UnityWebRequest request = UnityWebRequest.Post(BaseUrl + path, json, "application/json"))
+        {
+            try
+            {
+                await request.SendWebRequest();
+            }
+            catch (UnityWebRequestException exception)
+            {
+                Debug.LogError($"서버 요청에 실패했습니다: {path}, {exception.Error}");
+            }
+
+            return new ServerResponse(request.responseCode, request.downloadHandler.text);
+        }
     }
 }
