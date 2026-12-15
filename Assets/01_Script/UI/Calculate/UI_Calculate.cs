@@ -17,7 +17,6 @@ public class UI_Calculate : MonoBehaviour
         Div,
     }
 
-    [SerializeField] private string _url = "http://127.0.0.1:8000";
 
     [SerializeField] private TMP_InputField _number1Input;
     [SerializeField] private TMP_InputField _number2Input;
