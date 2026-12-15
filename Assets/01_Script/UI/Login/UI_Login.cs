@@ -127,37 +127,42 @@ public class UI_Login : MonoBehaviour
         _loginButton.interactable = !_isLoading && _logInOrRegisterUseCase.CanExecute(email, password);
     }
 
-    private void OnLoginButtonClicked()
+    private async void OnLoginButtonClicked()
     {
-        // 0단계: 이미 불러오는 중이면 아무것도 하지 않는다
+        // 이미 게임 씬을 불러오는 중이면 아무것도 하지 않는다.
         if (_isLoading)
         {
             return;
         }
 
-        // 0단계: 두 칸이 명세를 지키지 않으면 아무것도 하지 않는다
-        if (!_logInOrRegisterUseCase.CanExecute(_emailInputField.text, _passwordInputField.text))
+        // 답을 기다리는 동안 버튼을 다시 누르거나 입력 칸이 버튼을 다시 켜지 않게 한다.
+        _isLoading = true;
+        _loginButton.interactable = false;
+
+        // 두 칸의 글자를 유스케이스에 넘겨 가입 또는 로그인을 하고, 답을 기다린다.
+        AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInputField.text, _passwordInputField.text);
+
+        // 기다리는 사이 Play를 멈추거나 씬이 바뀌어 화면이 사라졌으면 더 하지 않는다.
+        if (this == null)
         {
             return;
         }
 
-        // 1단계: 두 칸의 글자를 유스케이스에 넘겨 가입이나 로그인을 처리한다
-        AuthResult result = _logInOrRegisterUseCase.Execute(_emailInputField.text, _passwordInputField.text);
-
-        // 2단계: 실패하면 이유를 안내 글에 보여 준다
+        // 실패하면 안내 글을 보여 주고 로그인 버튼을 다시 켠다.
         if (!result.IsSuccess)
         {
-            _messageText.text = GetFailMessage(result.FailReason);
-            FocusInputField(_passwordInputField);
+            _isLoading = false;
+            _loginButton.interactable = true;
+            _messageText.text = "로그인에 실패했습니다.";
             return;
         }
 
-        // 3단계: 성공하면 안내 글과 Console에 남긴다
+        // 성공하면 안내 글과 Console에 로그인한 이메일을 남긴다.
         string message = $"로그인 성공! {AccountManager.Instance.Email}";
         _messageText.text = message;
         Debug.Log(message);
 
-        // 4단계: 로딩 화면을 보이며 GameScene을 불러온다
+        // 로딩 화면을 보이며 게임 씬을 불러온다.
         StartCoroutine(LoadGameSceneRoutine());
     }
 
