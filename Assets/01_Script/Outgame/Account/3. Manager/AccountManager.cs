@@ -59,5 +59,11 @@ public class AccountManager : SingletonBehaviour<AccountManager>
 
         // 들고 있던 이메일을 비운다.
         Email = null;
+
+        // 이전 계정의 진행 데이터가 다음 계정에 섞이지 않게 비운다.
+        if (PlayerDataManager.Instance != null)
+        {
+            PlayerDataManager.Instance.Clear();
+        }
     }
 }

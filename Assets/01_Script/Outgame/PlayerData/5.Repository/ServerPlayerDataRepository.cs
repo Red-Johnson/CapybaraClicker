@@ -1,37 +1,42 @@
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using Newtonsoft.Json;
-using UnityEngine;
 
-
-// 서버에서 받은 플레이어 데이터로 재화 잔액과 업그레이드 레벨을 읽고 쓰는 저장소
+// 서버에서 받은 플레이어 데이터로 재화 잔액과 업그레이드 레벨을 읽고 쓰는 저장소. 서버로 보내는 시점은 정하지 않는다.
 public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
     private PlayerData _data = new PlayerData();
 
+    // 값이 바뀌었다고 알린다. 인자는 바로 저장해야 하는 급한 변경인지 여부다.
+    public event Action<bool> OnChanged;
+
     public async UniTask LoadAsync()
     {
-        // 서버에 저장한 진행 데이터를 읽는다.
+        // 1단계: 서버에 저장한 진행 데이터를 읽는다.
         ServerResponse response = await ServerApi.GetAsync("/player");
 
-        // 불러오기에 실패하면 게임을 시작하지 않는다.
-        if (!response.IsSuccess)
+        // 2단계: 404는 저장된 적 없는 신규 유저이므로 기본 데이터로 시작한다.
+        if (response.StatusCode == 404)
         {
-            throw new InvalidOperationException($"진행 데이터를 불러오지 못했습니다. ({response.StatusCode}");
+            _data = new PlayerData();
+            return;
         }
 
-        _data = JsonConvert.DeserializeObject<PlayerData>(response.Body);
+        // 3단계: 그 밖의 실패는 상태 코드를 담아 던진다. 불러오기에 실패하면 게임을 시작하지 않는다.
+        if (!response.IsSuccess)
+        {
+            throw new ServerRequestException($"진행 데이터를 불러오지 못했습니다. ({response.StatusCode})", response.StatusCode);
+        }
+
+        // 4단계: 본문을 읽는다. 빈 본문은 기본 데이터가 되고, 읽을 수 없으면 예외가 난다.
+        _data = PlayerData.FromJson(response.Body);
     }
 
-    private async UniTask SendAsync()
+    // 지금의 데이터를 통째로 서버에 보내고 응답을 돌려준다. 보내는 순간의 값으로 JSON을 만들어 둔다.
+    public async UniTask<ServerResponse> SaveToServerAsync()
     {
-        string json = JsonConvert.SerializeObject(_data);
-        ServerResponse response = await ServerApi.PostAsync("/player", json);
-        if (!response.IsSuccess)
-        {
-            Debug.LogWarning($"진행 데이터를 저장하지 못했습니다. ({response.StatusCode})");
-        }
+        string json = _data.ToJson();
+        return await ServerApi.PostAsync("/player", json);
     }
 
     public double Load(CurrencyType type)
@@ -42,9 +47,11 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
 
     public void Save(CurrencyType type, double balance)
     {
-        // 재화 잔액을 덮어쓴다.
+        // 1단계: 재화 잔액을 덮어쓴다.
         _data.currencies[type] = balance;
-        SendAsync().Forget();
+
+        // 2단계: 젬 같은 유료 재화는 잃으면 안 되므로 바로 저장해야 한다고 알린다.
+        OnChanged?.Invoke(type == CurrencyType.Gem);
     }
 
     public int Load(UpgradeType type)
@@ -55,8 +62,10 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
 
     public void Save(UpgradeType type, int level)
     {
-        // 업그레이드 레벨을 덮어쓴다.
+        // 1단계: 업그레이드 레벨을 덮어쓴다.
         _data.upgrades[type] = level;
-        SendAsync().Forget();
+
+        // 2단계: 일반 변경으로 알린다.
+        OnChanged?.Invoke(false);
     }
 }
