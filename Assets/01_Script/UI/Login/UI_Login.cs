@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -18,6 +19,9 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private GameObject _loadingPanel;
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
+
+    // 진행 데이터를 끝내 불러오지 못했을 때 띄우는 팝업. 비워 두면 안내 글만 보이고 로그인 버튼이 다시 켜진다.
+    [SerializeField] private UI_LoadFailedPopup _loadFailedPopup;
 
     private const string GameSceneName = "GameScene";
 
@@ -139,6 +143,7 @@ public class UI_Login : MonoBehaviour
         // 답을 기다리는 동안 버튼을 다시 누르거나 입력 칸이 버튼을 다시 켜지 않게 한다.
         _isLoading = true;
         _loginButton.interactable = false;
+        SetInputLock(true);
 
         // 두 칸의 글자를 유스케이스에 넘겨 가입 또는 로그인을 하고, 답을 기다린다.
         AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInputField.text, _passwordInputField.text);
@@ -154,6 +159,7 @@ public class UI_Login : MonoBehaviour
         {
             _isLoading = false;
             _loginButton.interactable = true;
+            SetInputLock(false);
             _messageText.text = "로그인에 실패했습니다.";
             return;
         }
@@ -163,21 +169,94 @@ public class UI_Login : MonoBehaviour
         _messageText.text = message;
         Debug.Log(message);
 
-        try
+        // 서버에서 진행 데이터를 불러온다. 끝내 못 불러오면 게임 씬으로 넘어가지 않는다.
+        bool isLoaded = await LoadPlayerDataAsync();
+        if (this == null || !isLoaded)
         {
-            await PlayerDataManager.Instance.LoadAsync();
-        }
-        catch (InvalidOperationException exception)
-        {
-            Debug.LogWarning(exception.Message);
-            _isLoading = false;
-            _loginButton.interactable = true;
-            _messageText.text = "진행 데이터를 불러오지 못했습니다.";
             return;
         }
 
         // 로딩 화면을 보이며 게임 씬을 불러온다.
         StartCoroutine(LoadGameSceneRoutine());
+    }
+
+    // 진행 데이터를 불러온다. 실패하면 팝업으로 다시 시도나 종료를 고르게 하고, 성공했을 때만 true를 돌려준다.
+    private async UniTask<bool> LoadPlayerDataAsync()
+    {
+        // 1단계: 재시도할 때마다 안내 글을 바꾸도록 매니저의 알림을 구독한다.
+        PlayerDataManager.Instance.OnLoadRetrying += OnLoadRetrying;
+        try
+        {
+            while (true)
+            {
+                // 2단계: 불러오는 중이라고 알리고 불러온다. 재시도는 매니저가 알아서 한다.
+                _messageText.text = "진행 데이터를 불러오는 중...";
+                try
+                {
+                    await PlayerDataManager.Instance.LoadAsync();
+                    return true;
+                }
+                catch (InvalidOperationException exception)
+                {
+                    Debug.LogWarning(exception.Message);
+
+                    // 3단계: 기다리는 사이 화면이 사라졌으면 더 하지 않는다.
+                    if (this == null)
+                    {
+                        return false;
+                    }
+
+                    // 4단계: 팝업이 없으면 안내 글만 보여 주고 로그인 버튼을 다시 켠다.
+                    if (_loadFailedPopup == null)
+                    {
+                        _isLoading = false;
+                        _loginButton.interactable = true;
+                        SetInputLock(false);
+                        _messageText.text = "진행 데이터를 불러오지 못했습니다.";
+                        return false;
+                    }
+
+                    // 5단계: 팝업에서 종료를 고르면 끝내고, 다시 시도를 고르면 처음부터 반복한다.
+                    bool retry = await _loadFailedPopup.ShowAsync("진행 데이터를 불러오지 못했습니다.\n다시 시도하거나 게임을 종료해 주세요.");
+                    if (!retry)
+                    {
+                        QuitGame();
+                        return false;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            // 6단계: 구독을 해제한다.
+            if (PlayerDataManager.Instance != null)
+            {
+                PlayerDataManager.Instance.OnLoadRetrying -= OnLoadRetrying;
+            }
+        }
+    }
+
+    // 다시 시도하는 중이라고 안내 글에 보여 준다.
+    private void OnLoadRetrying(int retryNumber, int maxRetry)
+    {
+        _messageText.text = $"서버에서 응답이 없어 다시 시도합니다. ({retryNumber}/{maxRetry})";
+    }
+
+    // 로그인 중에는 두 입력 칸을 잠그고, 끝나면 푼다.
+    private void SetInputLock(bool locked)
+    {
+        _emailInputField.interactable = !locked;
+        _passwordInputField.interactable = !locked;
+    }
+
+    // 게임을 끝낸다. 에디터에서는 Play를 멈춘다.
+    private static void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     // 로그인 화면을 로딩 화면으로 바꾸고 GameScene을 비동기로 불러오며 진행률을 보여 준다
