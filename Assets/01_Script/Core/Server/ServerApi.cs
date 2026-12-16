@@ -10,6 +10,9 @@ public static class ServerApi
     // 서버의 주소
     private const string BaseUrl = "http://127.0.0.1:8000";
 
+    // 응답이 이 시간(초) 안에 오지 않으면 실패로 본다. 서버가 멈춰도 화면이 영원히 기다리지 않게 한다.
+    private const int TimeoutSeconds = 10;
+
     // GetAsync("/tables/attendance_reward")
     // GetAsync("/add?number1=1&number2=2")
     public static async UniTask<ServerResponse> GetAsync(string path)
@@ -17,6 +20,8 @@ public static class ServerApi
         // GET 요청을 보낸다.
         using (UnityWebRequest request = UnityWebRequest.Get(BaseUrl + path))
         {
+            request.timeout = TimeoutSeconds;
+
             try
             {
                 // 요청을 보낸다.
@@ -55,6 +60,8 @@ public static class ServerApi
         // 셋째 값은 본문이 JSON이라는 표시다.
         using (UnityWebRequest request = UnityWebRequest.Post(BaseUrl + path, json, "application/json"))
         {
+            request.timeout = TimeoutSeconds;
+
             try
             {
                 await request.SendWebRequest();
