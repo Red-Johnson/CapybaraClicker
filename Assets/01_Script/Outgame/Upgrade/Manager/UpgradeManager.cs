@@ -39,7 +39,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
 
         // 4단계: 로그인한 이메일로 업그레이드 저장소를 만든다.
-        _repository = new PlayerPrefsUpgradeRepository(email);
+        _repository = PlayerDataManager.Instance.UpgradeRepository;
 
         // 5단계: 테이블의 줄마다 저장된 레벨로 Upgrade를 만든다. 같은 종류가 겹치면 예외를 던진다.
         foreach (UpgradeSpec spec in _specTable.Specs)
