@@ -11,7 +11,7 @@ public class ServerAuthService : IAuthService
     // 경로와 JSON 본문을 서버에 보내는 함수. 기본은 ServerApi.PostAsync이고, 테스트에서는 가짜로 바꾼다.
     private readonly Func<string, string, UniTask<ServerResponse>> _postAsync;
 
-    public ServerAuthService() : this(ServerApi.PostAsync)
+    public ServerAuthService() : this((path, json) => ServerApi.PostAsync(path, json))
     {
     }
 
@@ -27,17 +27,24 @@ public class ServerAuthService : IAuthService
         ServerResponse response = await Post(LogInPath, account);
 
         // 2단계: 상태 코드를 결과로 바꾼다.
-        if (response.IsSuccess)
-        {
-            return new AuthResult(true, null);
-        }
-
         if (response.StatusCode == 401)
         {
             return new AuthResult(false, AuthFailReason.WrongPassword);
         }
 
-        return new AuthResult(false, AuthFailReason.ServerError);
+        if (!response.IsSuccess)
+        {
+            return new AuthResult(false, AuthFailReason.ServerError);
+        }
+
+        // 3단계: 성공 응답에서 이메일과 토큰을 읽는다.
+        LoginResponse login = JsonUtility.FromJson<LoginResponse>(response.Body);
+        if (login == null || string.IsNullOrEmpty(login.email) || string.IsNullOrEmpty(login.access_token))
+        {
+            return new AuthResult(false, null);
+        }
+
+        return new AuthResult(true, null, login.email, login.access_token);
     }
 
     // 서버에 가입을 요청한다. 400이면 이미 가입된 이메일이다.
@@ -49,7 +56,7 @@ public class ServerAuthService : IAuthService
         // 2단계: 상태 코드를 결과로 바꾼다.
         if (response.IsSuccess)
         {
-            return new AuthResult(true, null);
+            return await LogIn(account);
         }
 
         if (response.StatusCode == 400)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
 
@@ -11,6 +12,7 @@ public class ServerAuthServiceTests
 
         public string Path { get; private set; }
         public string Json { get; private set; }
+        public List<string> Paths { get; } = new List<string>();
 
         public FakeServer(long statusCode)
         {
@@ -20,8 +22,9 @@ public class ServerAuthServiceTests
         public UniTask<ServerResponse> PostAsync(string path, string json)
         {
             Path = path;
+            Paths.Add(path);
             Json = json;
-            return UniTask.FromResult(new ServerResponse(_statusCode, "{}"));
+            return UniTask.FromResult(new ServerResponse(_statusCode, "{\"email\":\"capy@example.com\",\"access_token\":\"token123\"}"));
         }
     }
 
@@ -37,9 +40,11 @@ public class ServerAuthServiceTests
         // 실행: 가입한다.
         AuthResult result = service.Register(TestAccount).GetAwaiter().GetResult();
 
-        // 확인: 성공이고 실패 이유가 없다.
+        // 확인: 성공이고 실패 이유가 없으며, 가입 뒤 로그인까지 해 토큰이 들어 있다.
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(result.FailReason, Is.Null);
+        Assert.That(server.Paths, Is.EqualTo(new[] { "/auth/register", "/auth/login" }));
+        Assert.That(result.AccessToken, Is.EqualTo("token123"));
     }
 
     [Test]
@@ -65,8 +70,10 @@ public class ServerAuthServiceTests
         // 실행: 로그인한다.
         AuthResult result = service.LogIn(TestAccount).GetAwaiter().GetResult();
 
-        // 확인: 성공이다.
+        // 확인: 성공이고 이메일과 토큰이 들어 있다.
         Assert.That(result.IsSuccess, Is.True);
+        Assert.That(result.Email, Is.EqualTo("capy@example.com"));
+        Assert.That(result.AccessToken, Is.EqualTo("token123"));
     }
 
     [Test]
@@ -109,8 +116,8 @@ public class ServerAuthServiceTests
         // 실행: 가입한다.
         service.Register(TestAccount).GetAwaiter().GetResult();
 
-        // 확인: 경로와 본문이 맞다.
-        Assert.That(server.Path, Is.EqualTo("/auth/register"));
+        // 확인: 첫 요청의 경로와 본문이 맞다.
+        Assert.That(server.Paths[0], Is.EqualTo("/auth/register"));
         Assert.That(server.Json, Does.Contain("\"email\":\"capy@example.com\""));
         Assert.That(server.Json, Does.Contain("\"password\":\"capy1234\""));
     }
