@@ -15,12 +15,18 @@ public static class ServerApi
 
     // GetAsync("/tables/attendance_reward")
     // GetAsync("/add?number1=1&number2=2")
-    public static async UniTask<ServerResponse> GetAsync(string path)
+    public static async UniTask<ServerResponse> GetAsync(string path, string accessToken = null)
     {
         // GET 요청을 보낸다.
         using (UnityWebRequest request = UnityWebRequest.Get(BaseUrl + path))
         {
             request.timeout = TimeoutSeconds;
+
+            // 토큰이 있으면 요청을 보내기 전에 Authorization 헤더에 담는다.
+            if (!string.IsNullOrEmpty(accessToken))
+            {
+                request.SetRequestHeader("Authorization", "Bearer " + accessToken);
+            }
 
             try
             {
@@ -37,7 +43,8 @@ public static class ServerApi
     }
 
     // GetAsync("/add", parameters) → /add?number1=1&number2=2
-    public static UniTask<ServerResponse> GetAsync(string path, Dictionary<string, string> parameters)
+    public static UniTask<ServerResponse> GetAsync(
+        string path, Dictionary<string, string> parameters, string accessToken = null)
     {
         foreach (var pair in parameters)
         {
@@ -49,18 +56,24 @@ public static class ServerApi
         }
 
         // 완성한 주소로 위의 GetAsync를 호출한다.
-        return GetAsync(path);
+        return GetAsync(path, accessToken);
 
 
     }
 
     // JSON 본문을 실어 POST 요청을 보내고, 답이 오면 상태 코드와 본문을 돌려준다.
-    public static async UniTask<ServerResponse> PostAsync(string path, string json)
+    public static async UniTask<ServerResponse> PostAsync(string path, string json, string accessToken = null)
     {
         // 셋째 값은 본문이 JSON이라는 표시다.
         using (UnityWebRequest request = UnityWebRequest.Post(BaseUrl + path, json, "application/json"))
         {
             request.timeout = TimeoutSeconds;
+
+            // 토큰이 있으면 요청을 보내기 전에 Authorization 헤더에 담는다.
+            if (!string.IsNullOrEmpty(accessToken))
+            {
+                request.SetRequestHeader("Authorization", "Bearer " + accessToken);
+            }
 
             try
             {

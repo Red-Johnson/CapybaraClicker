@@ -5,7 +5,14 @@ using Cysharp.Threading.Tasks;
 // 서버에서 받은 플레이어 데이터로 재화 잔액과 업그레이드 레벨을 읽고 쓰는 저장소. 서버로 보내는 시점은 정하지 않는다.
 public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
+    private readonly string _accessToken;
     private PlayerData _data = new PlayerData();
+
+    // 로그인한 계정의 토큰을 받아 두었다가 요청마다 서버에 보낸다.
+    public ServerPlayerDataRepository(string accessToken)
+    {
+        _accessToken = accessToken;
+    }
 
     // 값이 바뀌었다고 알린다. 인자는 바로 저장해야 하는 급한 변경인지 여부다.
     public event Action<bool> OnChanged;
@@ -13,7 +20,7 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
     public async UniTask LoadAsync()
     {
         // 1단계: 서버에 저장한 진행 데이터를 읽는다.
-        ServerResponse response = await ServerApi.GetAsync("/player");
+        ServerResponse response = await ServerApi.GetAsync("/player", _accessToken);
 
         // 2단계: 404는 저장된 적 없는 신규 유저이므로 기본 데이터로 시작한다.
         if (response.StatusCode == 404)
@@ -36,7 +43,7 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
     public async UniTask<ServerResponse> SaveToServerAsync()
     {
         string json = _data.ToJson();
-        return await ServerApi.PostAsync("/player", json);
+        return await ServerApi.PostAsync("/player", json, _accessToken);
     }
 
     public double Load(CurrencyType type)
