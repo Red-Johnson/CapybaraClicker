@@ -46,14 +46,16 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
             return;
         }
 
-        // 2단계: 로그인한 이메일이 없으면(GameScene을 바로 플레이한 경우) 경고를 남기고 LoginScene을 연다.
-        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
-        if (email == null)
+        // 2단계: 로그인하지 않았으면(GameScene을 바로 플레이한 경우) 경고를 남기고 LoginScene을 연다.
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsLoggedIn)
         {
-            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
+            Debug.LogWarning("로그인이 필요해 LoginScene을 엽니다.");
             SceneManager.LoadScene("LoginScene");
             return;
         }
+
+        // 기기에 계정별로 저장하므로 로그인한 이메일을 쓴다.
+        string email = AccountManager.Instance.Email;
 
         // 3단계: 시간 공급자와 로그인한 이메일의 저장소를 만든다.
         _timeProvider = new SystemTimeProvider();

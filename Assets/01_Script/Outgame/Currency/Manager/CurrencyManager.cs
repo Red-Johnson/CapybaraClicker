@@ -16,11 +16,10 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         // 1단계: 싱글톤 등록을 먼저 한다.
         base.Awake();
 
-        // 2단계: 로그인한 이메일이 없으면(GameScene을 바로 플레이한 경우) 경고를 남기고 LoginScene을 연다.
-        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
-        if (email == null)
+        // 2단계: 로그인하지 않았으면(GameScene을 바로 플레이한 경우) 경고를 남기고 LoginScene을 연다.
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsLoggedIn)
         {
-            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
+            Debug.LogWarning("로그인이 필요해 LoginScene을 엽니다.");
             SceneManager.LoadScene("LoginScene");
             return;
         }
