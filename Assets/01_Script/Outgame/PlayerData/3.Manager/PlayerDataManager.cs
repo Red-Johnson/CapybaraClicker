@@ -89,8 +89,8 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
             // 2단계: 이전 계정의 데이터가 남아 있으면 못 보낸 변경을 한 번 보내고 비운다.
             await ClearAsync();
 
-            // 3단계: 로그인 토큰을 담은 새 저장소로 불러온다. 연결 문제나 서버 오류면 기다렸다가 최대 횟수까지 다시 시도한다.
-            ServerPlayerDataRepository repository = new ServerPlayerDataRepository(AccountManager.Instance.AccessToken);
+            // 3단계: 로그인 토큰과 계정 ID를 담은 Supabase 저장소로 불러온다. 연결 문제나 서버 오류면 기다렸다가 최대 횟수까지 다시 시도한다.
+            ServerPlayerDataRepository repository = new SupabasePlayerDataRepository(AccountManager.Instance.AccessToken, AccountManager.Instance.UserId);
             for (int retry = 0; ; retry++)
             {
                 try
