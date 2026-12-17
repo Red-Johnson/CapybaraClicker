@@ -6,7 +6,7 @@ using Cysharp.Threading.Tasks;
 public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
     private readonly string _accessToken;
-    private PlayerData _data = new PlayerData();
+    protected PlayerData _data = new PlayerData();
 
     // 로그인한 계정의 토큰을 받아 두었다가 요청마다 서버에 보낸다.
     public ServerPlayerDataRepository(string accessToken)
@@ -17,7 +17,7 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
     // 값이 바뀌었다고 알린다. 인자는 바로 저장해야 하는 급한 변경인지 여부다.
     public event Action<bool> OnChanged;
 
-    public async UniTask LoadAsync()
+    public virtual async UniTask LoadAsync()
     {
         // 1단계: 서버에 저장한 진행 데이터를 읽는다.
         ServerResponse response = await ServerApi.GetAsync("/player", _accessToken);
@@ -40,7 +40,7 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
     }
 
     // 지금의 데이터를 통째로 서버에 보내고 응답을 돌려준다. 보내는 순간의 값으로 JSON을 만들어 둔다.
-    public async UniTask<ServerResponse> SaveToServerAsync()
+    public virtual async UniTask<ServerResponse> SaveToServerAsync()
     {
         string json = _data.ToJson();
         return await ServerApi.PostAsync("/player", json, _accessToken);
