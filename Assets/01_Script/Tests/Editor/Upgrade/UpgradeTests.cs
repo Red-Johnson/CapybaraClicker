@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using NUnit.Framework;
 
 // Upgrade 엔티티가 정해 둔 규칙대로 움직이는지 확인하는 테스트.
@@ -10,24 +9,10 @@ public class UpgradeTests
     private const double EffectPerLevel = 3;
     private const int MaxLevel = 5;
 
-    // UpgradeSpec은 값을 Inspector로만 받으므로 리플렉션으로 테스트용 기획 값을 채운다.
+    // 테스트용 기획 값을 만든다.
     private static UpgradeSpec CreateSpec()
     {
-        UpgradeSpec spec = new UpgradeSpec();
-        SetField(spec, "_type", UpgradeType.ClickFlat);
-        SetField(spec, "_name", "테스트");
-        SetField(spec, "_descriptionFormat", "{0}");
-        SetField(spec, "_costCurrencyType", CurrencyType.Gold);
-        SetField(spec, "_baseCost", BaseCost);
-        SetField(spec, "_costGrowthRate", CostGrowthRate);
-        SetField(spec, "_effectPerLevel", EffectPerLevel);
-        SetField(spec, "_maxLevel", MaxLevel);
-        return spec;
-    }
-
-    private static void SetField(UpgradeSpec spec, string fieldName, object value)
-    {
-        typeof(UpgradeSpec).GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(spec, value);
+        return new UpgradeSpec(UpgradeType.ClickFlat, "테스트", "{0}", CurrencyType.Gold, BaseCost, CostGrowthRate, EffectPerLevel, MaxLevel);
     }
 
     [Test]
