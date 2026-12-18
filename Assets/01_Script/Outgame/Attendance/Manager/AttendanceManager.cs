@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
 using UnityEngine;
@@ -8,8 +7,8 @@ using UnityEngine.SceneManagement;
 // 출석 기록을 들고 저장소에 저장하며, 수령과 변화를 알리는 출석 매니저. 보상 지급(재화 추가)은 하지 않는다.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
-    // 출석 보상표를 읽는 Supabase 경로 (일차 순서)
-    private const string RewardTablePath = "/rest/v1/attendance_rewards?select=day,type,amount&order=day";
+    // 게임 서버가 출석 보상표를 JSON으로 내려주는 경로
+    private const string RewardTablePath = "/tables/attendance_reward";
 
     private AttendanceRewardTable _rewardTable;
     private Attendance _attendance;
@@ -71,11 +70,11 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         LoadRewardTableAsync().Forget();
     }
 
-    // Supabase에서 출석 보상표를 받아 검사한 뒤 적용한다. 실패하면 오류를 남기고 보상표 없이 둔다.
+    // 서버에서 출석 보상표를 받아 검사한 뒤 적용한다. 실패하면 오류를 남기고 보상표 없이 둔다.
     private async UniTaskVoid LoadRewardTableAsync()
     {
         // 1단계: 서버에 요청한다. 연결이나 응답이 실패하면 오류를 남기고 멈춘다.
-        ServerResponse response = await SupabaseApi.GetAsync(RewardTablePath, AccountManager.Instance.AccessToken);
+        ServerResponse response = await ServerApi.GetAsync(RewardTablePath);
 
         // 매니저가 요청 중에 사라졌으면 멈춘다.
         if (this == null)
@@ -89,13 +88,10 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
             return;
         }
 
-        // 2단계: 응답 JSON(보상 배열)을 DTO로 읽고 검사해 테이블로 만든다. 형식이 틀리면 오류를 남기고 멈춘다.
+        // 2단계: 응답 JSON을 DTO로 읽고 검사해 테이블로 만든다. 형식이 틀리면 오류를 남기고 멈춘다.
         try
         {
-            AttendanceRewardTableDTO dto = new AttendanceRewardTableDTO
-            {
-                rewards = JsonConvert.DeserializeObject<List<AttendanceRewardDTO>>(response.Body),
-            };
+            AttendanceRewardTableDTO dto = JsonConvert.DeserializeObject<AttendanceRewardTableDTO>(response.Body);
             _rewardTable = AttendanceRewardTable.FromDto(dto);
         }
         catch (Exception exception) when (exception is JsonException || exception is InvalidOperationException)
