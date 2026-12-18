@@ -18,10 +18,10 @@ public class GameManager : SingletonBehaviour<GameManager>
     // 기본 파워에 고정값을 더하고, 종류별 비율과 전체 비율을 합쳐 곱한다.
     private static double Calculate(double basePower, UpgradeType flatType, UpgradeType percentType)
     {
-        // 1단계: 업그레이드 매니저에서 각 효과를 읽는다.
+        // 1단계: 업그레이드 매니저에서 각 효과를 읽는다. 스펙 테이블을 받기 전에는 효과가 0이다.
         UpgradeManager upgradeManager = UpgradeManager.Instance;
-        double flat = upgradeManager.Get(flatType).Effect;
-        double percent = upgradeManager.Get(percentType).Effect + upgradeManager.Get(UpgradeType.AllPercent).Effect;
+        double flat = upgradeManager.GetEffect(flatType);
+        double percent = upgradeManager.GetEffect(percentType) + upgradeManager.GetEffect(UpgradeType.AllPercent);
 
         // 2단계: (기본 + 고정값) × (1 + 비율 / 100)을 돌려준다.
         return (basePower + flat) * (1d + percent / PercentDivisor);

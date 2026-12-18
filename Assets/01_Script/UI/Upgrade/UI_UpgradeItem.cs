@@ -18,17 +18,28 @@ public class UI_UpgradeItem : MonoBehaviour
 
     private void Start()
     {
-        // 1단계: 내 종류의 업그레이드를 가져온다. (모든 Awake가 끝난 뒤라 Instance가 안전하다)
-        _upgrade = UpgradeManager.Instance.Get(_upgradeType);
-
-        // 2단계: 레벨과 재화 변화 이벤트를 구독한다.
+        // 1단계: 레벨, 재화, 스펙 테이블 이벤트를 구독한다. (모든 Awake가 끝난 뒤라 Instance가 안전하다)
         UpgradeManager.Instance.OnUpgradeChanged += HandleUpgradeChanged;
+        UpgradeManager.Instance.OnSpecTableLoaded += Bind;
         CurrencyManager.Instance.OnCurrencyChanged += HandleCurrencyChanged;
 
-        // 3단계: 구매 버튼 클릭을 연결한다.
+        // 2단계: 구매 버튼 클릭을 연결한다.
         _upgradeButton.onClick.AddListener(HandleClick);
 
-        // 4단계: 시작 값을 한 번 표시한다.
+        // 3단계: 스펙 테이블을 받기 전에는 구매할 수 없게 꺼 둔다. 받는 데 실패하면 계속 꺼져 있다.
+        _upgradeButton.interactable = false;
+
+        // 4단계: 이미 받았으면 바로 표시한다.
+        if (UpgradeManager.Instance.IsLoaded)
+        {
+            Bind();
+        }
+    }
+
+    // 스펙 테이블이 준비되면 내 종류의 업그레이드를 가져와 시작 값을 한 번 표시한다.
+    private void Bind()
+    {
+        _upgrade = UpgradeManager.Instance.Get(_upgradeType);
         Refresh();
     }
 
@@ -40,6 +51,7 @@ public class UI_UpgradeItem : MonoBehaviour
         if (UpgradeManager.Instance != null)
         {
             UpgradeManager.Instance.OnUpgradeChanged -= HandleUpgradeChanged;
+            UpgradeManager.Instance.OnSpecTableLoaded -= Bind;
         }
 
         if (CurrencyManager.Instance != null)
@@ -68,8 +80,8 @@ public class UI_UpgradeItem : MonoBehaviour
     // 구매 버튼을 누르면 비용을 내고 레벨을 올린다.
     private void HandleClick()
     {
-        // 1단계: 최대 레벨이면 아무것도 하지 않는다.
-        if (_upgrade.IsMaxLevel)
+        // 1단계: 스펙 테이블을 받기 전이거나 최대 레벨이면 아무것도 하지 않는다.
+        if (_upgrade == null || _upgrade.IsMaxLevel)
         {
             return;
         }
@@ -96,6 +108,10 @@ public class UI_UpgradeItem : MonoBehaviour
     // 잔액에 따라 버튼 상태가 달라지므로 재화가 바뀌면 다시 그린다.
     private void HandleCurrencyChanged(CurrencyType type)
     {
-        Refresh();
+        // 스펙 테이블을 받기 전에는 그릴 값이 없다.
+        if (_upgrade != null)
+        {
+            Refresh();
+        }
     }
 }
