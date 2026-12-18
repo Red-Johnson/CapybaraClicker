@@ -8,8 +8,8 @@ using UnityEngine.SceneManagement;
 // 서버(Supabase)에서 받은 기획 값 테이블로 종류별 Upgrade를 만들어 들고, 레벨업을 알리는 업그레이드 매니저. 구매(재화 차감)는 하지 않는다.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
-    // 업그레이드 스펙 테이블을 읽는 경로
-    private const string SpecTablePath = "/rest/v1/upgrade_specs?select=*";
+    // 게임 서버가 업그레이드 스펙 테이블을 내려주는 경로
+    private const string SpecTablePath = "/tables/upgrade_specs";
 
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
     private IUpgradeRepository _repository;
@@ -51,7 +51,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
     private async UniTaskVoid LoadSpecTableAsync()
     {
         // 1단계: 서버에 요청한다. 실패하면 상태 코드를 남기고 멈춘다.
-        ServerResponse response = await SupabaseApi.GetAsync(SpecTablePath, AccountManager.Instance.AccessToken);
+        ServerResponse response = await ServerApi.GetAsync(SpecTablePath);
 
         // 매니저가 요청 중에 사라졌으면 멈춘다.
         if (this == null)
@@ -69,7 +69,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         Dictionary<UpgradeType, Upgrade> upgrades;
         try
         {
-            upgrades = BuildUpgrades(JsonConvert.DeserializeObject<List<UpgradeSpecDTO>>(response.Body));
+            upgrades = BuildUpgrades(JsonConvert.DeserializeObject<UpgradeSpecTableDTO>(response.Body)?.specs);
         }
         catch (Exception exception) when (exception is JsonException || exception is InvalidOperationException || exception is ArgumentException)
         {
