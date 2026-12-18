@@ -1,15 +1,15 @@
 using System;
-using System.Threading;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using Newtonsoft.Json;
 using UnityEngine;
-using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 
 // 출석 기록을 들고 저장소에 저장하며, 수령과 변화를 알리는 출석 매니저. 보상 지급(재화 추가)은 하지 않는다.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
-    // 서버가 출석 보상표를 JSON으로 내려주는 주소
-    [SerializeField] private string _rewardTableUrl = "http://127.0.0.1:8000/tables/attendance_reward";
+    // 출석 보상표를 읽는 Supabase 경로 (일차 순서)
+    private const string RewardTablePath = "/rest/v1/attendance_rewards?select=day,type,amount&order=day";
 
     private AttendanceRewardTable _rewardTable;
     private Attendance _attendance;
@@ -71,37 +71,40 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         LoadRewardTableAsync().Forget();
     }
 
-    // 서버에서 출석 보상표를 받아 검사한 뒤 적용한다. 실패하면 오류를 남기고 보상표 없이 둔다.
+    // Supabase에서 출석 보상표를 받아 검사한 뒤 적용한다. 실패하면 오류를 남기고 보상표 없이 둔다.
     private async UniTaskVoid LoadRewardTableAsync()
     {
-        // 1단계: 매니저가 사라지면 요청도 멈추도록 취소 토큰을 만든다.
-        CancellationToken token = this.GetCancellationTokenOnDestroy();
-        using UnityWebRequest request = UnityWebRequest.Get(_rewardTableUrl);
+        // 1단계: 서버에 요청한다. 연결이나 응답이 실패하면 오류를 남기고 멈춘다.
+        ServerResponse response = await SupabaseApi.GetAsync(RewardTablePath, AccountManager.Instance.AccessToken);
 
-        // 2단계: 서버에 요청한다. 연결이나 응답이 실패하면 오류를 남기고 멈춘다.
-        try
+        // 매니저가 요청 중에 사라졌으면 멈춘다.
+        if (this == null)
         {
-            await request.SendWebRequest().WithCancellation(token);
-        }
-        catch (UnityWebRequestException exception)
-        {
-            Debug.LogError($"출석 보상표를 받지 못했습니다: {exception.Result}, {exception.Error}");
             return;
         }
 
-        // 3단계: 응답 JSON을 DTO로 읽고 검사해 테이블로 만든다. 형식이 틀리면 오류를 남기고 멈춘다.
+        if (!response.IsSuccess)
+        {
+            Debug.LogError($"출석 보상표를 받지 못했습니다: {response.StatusCode}");
+            return;
+        }
+
+        // 2단계: 응답 JSON(보상 배열)을 DTO로 읽고 검사해 테이블로 만든다. 형식이 틀리면 오류를 남기고 멈춘다.
         try
         {
-            AttendanceRewardTableDTO dto = JsonUtility.FromJson<AttendanceRewardTableDTO>(request.downloadHandler.text);
+            AttendanceRewardTableDTO dto = new AttendanceRewardTableDTO
+            {
+                rewards = JsonConvert.DeserializeObject<List<AttendanceRewardDTO>>(response.Body),
+            };
             _rewardTable = AttendanceRewardTable.FromDto(dto);
         }
-        catch (Exception exception) when (exception is ArgumentException || exception is InvalidOperationException)
+        catch (Exception exception) when (exception is JsonException || exception is InvalidOperationException)
         {
             Debug.LogError($"출석 보상표가 올바르지 않습니다: {exception.Message}");
             return;
         }
 
-        // 4단계: 보상표가 준비됐음을 알린다.
+        // 3단계: 보상표가 준비됐음을 알린다.
         OnRewardTableLoaded?.Invoke();
     }
 
